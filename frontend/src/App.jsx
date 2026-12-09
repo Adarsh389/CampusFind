@@ -1,0 +1,355 @@
+
+import { useState, useEffect } from "react";
+import "./App.css";
+import ItemDetails from "./components/ItemDetails";
+import ReportItem from "./components/ReportItem";
+import Login from "./components/Login";
+import Register from "./components/Register";
+
+function App() {
+  const [search, setSearch] = useState("");
+  const [items, setItems] = useState([]);
+  const [filterType, setFilterType] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [showReportForm, setShowReportForm] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
+  const [currentUser, setCurrentUser] = useState(
+    JSON.parse(localStorage.getItem("user")) || null
+  );
+
+  const handleReportClick = () => {
+    if (currentUser) {
+      setShowReportForm(true);
+    } else {
+      setShowLogin(true);
+    }
+  };
+
+  // Fetch items from backend
+  useEffect(() => {
+    const fetchItems = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/items");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch items");
+        }
+
+        const data = await response.json();
+        setItems(data);
+      } catch (error) {
+        console.error("Error fetching items:", error);
+        setError("Unable to load items. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchItems();
+  }, []);
+
+  // Search items
+  const filteredItems = items.filter((item) => {
+    const matchesSearch =
+      `${item.itemName} ${item.category} ${item.location}`
+        .toLowerCase()
+        .includes(search.toLowerCase());
+
+    const matchesType =
+      filterType === "All" || item.itemType === filterType;
+
+    return matchesSearch && matchesType;
+  });
+
+  return (
+    <div className="app">
+
+      {/* Navigation Bar */}
+      <nav className="navbar">
+        <a href="#" className="logo">
+          <span className="logo-icon">🔎</span>
+          <span>Campus<span className="logo-highlight">Find</span></span>
+        </a>
+
+        <div className="nav-links">
+          <a href="#home">Home</a>
+          <a href="#items">Browse Items</a>
+          <a href="#about">About</a>
+        </div>
+
+
+        <div className="nav-actions">
+          {currentUser ? (
+            <>
+              <span>Welcome, {currentUser.name}</span>
+              <button
+                onClick={() => {
+                  localStorage.removeItem("token");
+                  localStorage.removeItem("user");
+                  setCurrentUser(null);
+                }}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="login-btn"
+                onClick={() => setShowLogin(true)}
+              >
+                Login
+              </button>
+
+              <button
+                className="signup-btn"
+                onClick={() => setShowRegister(true)}
+              >
+                Sign Up
+              </button>
+            </>
+          )}
+        </div>
+
+      </nav>
+
+      {/* Hero Section */}
+      <section className="hero" id="home">
+        <div className="hero-content">
+          <span className="hero-tag">
+            🎓 Your Campus Lost & Found Portal
+          </span>
+
+          <h1>
+            Lost Something?
+            <br />
+            <span>Let's Find It Together.</span>
+          </h1>
+
+          <p>
+            A smarter way to report lost belongings and find
+            items within your college campus. Connect with
+            your campus community and reunite with your belongings.
+          </p>
+
+          <div className="hero-buttons">
+            <button
+              className="primary-btn"
+              onClick={() =>
+                document.getElementById("items").scrollIntoView({
+                  behavior: "smooth",
+                })
+              }
+            >
+              Browse Items →
+            </button>
+
+            <button
+              className="secondary-btn"
+              onClick={handleReportClick}
+            >
+              + Report an Item
+            </button>
+          </div>
+        </div>
+
+        <div className="hero-illustration">
+          <div className="illustration-circle">
+            <span>🎒</span>
+            <span className="floating-item item-one">🔑</span>
+            <span className="floating-item item-two">📱</span>
+            <span className="floating-item item-three">👛</span>
+          </div>
+          <div className="illustration-caption">
+            Helping you find what matters.
+          </div>
+        </div>
+      </section>
+
+      {/* Search Section */}
+      <section className="search-section">
+        <div className="search-heading">
+          <h2>Find Your Lost Belongings</h2>
+          <p>Search through items reported by your campus community.</p>
+        </div>
+
+        <div className="search-box">
+          <span>🔍</span>
+          <input
+            type="text"
+            placeholder="Search for wallet, ID card, books..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <button>Search</button>
+        </div>
+        <div className="filter-buttons">
+          {["All", "Lost", "Found"].map((type) => (
+            <button
+              key={type}
+              className={filterType === type ? "active-filter" : ""}
+              onClick={() => setFilterType(type)}
+            >
+              {type === "All" ? "All Items" : `${type} Items`}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Statistics */}
+      <section className="stats-section">
+        <div className="stat">
+          <h2>{items.length}</h2>
+          <p>Items Reported</p>
+        </div>
+        <div className="stat">
+          <h2>{items.filter(item => item.itemType === "Found").length}</h2>
+          <p>Found Items</p>
+        </div>
+        <div className="stat">
+          <h2>{items.filter(item => item.itemType === "Lost").length}</h2>
+          <p>Lost Items</p>
+        </div>
+        <div className="stat">
+          <h2>{items.length}</h2>
+          <p>Active Reports</p>
+        </div>
+      </section>
+
+      {/* Recent Items */}
+      <section className="items-section" id="items">
+        <div className="section-heading">
+          <div>
+            <span className="section-tag">CAMPUS COMMUNITY</span>
+            <h2>Recently Reported Items</h2>
+            <p>Explore the latest lost and found reports.</p>
+          </div>
+          <a href="#items">View All →</a>
+        </div>
+
+        <div className="items-grid">
+
+          {loading ? (
+            <p>Loading items...</p>
+          ) : error ? (
+            <p className="no-results">{error}</p>
+          ) : filteredItems.length > 0 ? (
+            filteredItems.map((item) => (
+              <div className="item-card" key={item._id}>
+                <div className="item-image">
+                  <span className="item-emoji">📦</span>
+
+                  <span
+                    className={`item-status ${item.itemType.toLowerCase()}`}
+                  >
+                    {item.itemType.toUpperCase()}
+                  </span>
+                </div>
+
+                <div className="item-details">
+                  <span className="item-category">
+                    {item.category}
+                  </span>
+
+                  <h3>{item.itemName}</h3>
+
+                  <p>📍 {item.location}</p>
+
+                  <p>
+                    📅 {new Date(item.date).toLocaleDateString("en-IN")}
+                  </p>
+
+                  <button
+                    className="details-btn"
+                    onClick={() => setSelectedItem(item)}
+                  >
+                    View Details →
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p className="no-results">
+              No matching items found. Try another search.
+            </p>
+          )}
+
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section className="about-section" id="about">
+        <h2>Making Campus Life Easier</h2>
+        <p>
+          Our mission is to make finding lost belongings simple,
+          quick, and accessible for every student.
+        </p>
+      </section>
+
+      {/* Footer */}
+      <footer className="footer">
+        <div className="logo">
+          🔎 Campus<span className="logo-highlight">Find</span>
+        </div>
+        <p>Connecting lost belongings with their owners.</p>
+        <p>© 2026 CampusFind. All rights reserved.</p>
+      </footer>
+      {showReportForm && (
+        <ReportItem
+          user={currentUser}
+          onClose={() => setShowReportForm(false)}
+          onItemAdded={(newItem) => {
+            setItems((previousItems) => [newItem, ...previousItems]);
+          }}
+        />
+      )}
+      {/* Item Details Popup */}
+      {selectedItem && (
+        <ItemDetails
+          item={selectedItem}
+          onClose={() => setSelectedItem(null)}
+          onDelete={(deletedId) => {
+            setItems((previousItems) =>
+              previousItems.filter((item) => item._id !== deletedId)
+            );
+          }}
+        />
+      )}
+
+      {showLogin && (
+        <Login
+          onLogin={(user) => {
+            setCurrentUser(user);
+            setShowLogin(false);
+          }}
+          onSwitchToRegister={() => {
+            setShowLogin(false);
+            setShowRegister(true);
+          }}
+          onClose={() => setShowLogin(false)}
+        />
+      )}
+
+      {showRegister && (
+        <Register
+          onRegister={() => {
+            setShowRegister(false);
+            setShowLogin(true);
+          }}
+          onSwitchToLogin={() => {
+            setShowRegister(false);
+            setShowLogin(true);
+          }}
+          onClose={() => setShowRegister(false)}
+        />
+      )}
+
+    </div>
+
+  );
+}
+
+export default App;
