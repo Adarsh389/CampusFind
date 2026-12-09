@@ -13,7 +13,7 @@ function ItemDetails({ item, onClose, onDelete }) {
             setDeleting(true);
 
             const response = await fetch(
-                `http://localhost:5000/api/items/${item._id}`,
+                `https://campusfind-backend-i7hu.onrender.com/api/items/${item._id}`,
                 {
                     method: "DELETE",
                     headers: {

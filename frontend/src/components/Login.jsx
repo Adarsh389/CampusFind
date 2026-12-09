@@ -13,7 +13,7 @@ function Login({ onLogin, onSwitchToRegister, onClose }) {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/auth/login",
+                "https://campusfind-backend-i7hu.onrender.com/api/auth/login",
                 {
                     method: "POST",
                     headers: {

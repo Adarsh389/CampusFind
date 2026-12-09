@@ -32,7 +32,7 @@ function App() {
   useEffect(() => {
     const fetchItems = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/items");
+        const response = await fetch("https://campusfind-backend-i7hu.onrender.com/api/items")
 
         if (!response.ok) {
           throw new Error("Failed to fetch items");

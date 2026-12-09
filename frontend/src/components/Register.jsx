@@ -14,7 +14,7 @@ function Register({ onRegister, onSwitchToLogin, onClose }) {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/auth/register",
+                "https://campusfind-backend-i7hu.onrender.com/api/auth/register",
                 {
                     method: "POST",
                     headers: {

@@ -32,7 +32,7 @@ function ReportItem({ user, onClose, onItemAdded }) {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/items/add",
+                "https://campusfind-backend-i7hu.onrender.com/api/items/add",
                 {
                     method: "POST",
                     headers: {
