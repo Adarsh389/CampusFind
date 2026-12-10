@@ -5,6 +5,7 @@ import ItemDetails from "./components/ItemDetails";
 import ReportItem from "./components/ReportItem";
 import Login from "./components/Login";
 import Register from "./components/Register";
+import AdminDashboard from "./components/AdminDashboard";
 
 function App() {
   const [search, setSearch] = useState("");
@@ -16,6 +17,7 @@ function App() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [showLogin, setShowLogin] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
+  const [showAdminDashboard, setShowAdminDashboard] = useState(false);
   const [currentUser, setCurrentUser] = useState(
     JSON.parse(localStorage.getItem("user")) || null
   );
@@ -86,6 +88,13 @@ function App() {
           {currentUser ? (
             <>
               <span>Welcome, {currentUser.name}</span>
+              {currentUser.role === "admin" && (
+                <button
+                  onClick={() => setShowAdminDashboard(true)}
+                >
+                  Admin Dashboard
+                </button>
+              )}
               <button
                 onClick={() => {
                   localStorage.removeItem("token");
@@ -298,6 +307,11 @@ function App() {
         <p>Connecting lost belongings with their owners.</p>
         <p>© 2026 CampusFind. All rights reserved.</p>
       </footer>
+      {showAdminDashboard && currentUser?.role === "admin" && (
+        <AdminDashboard
+          onClose={() => setShowAdminDashboard(false)}
+        />
+      )}
       {showReportForm && (
         <ReportItem
           user={currentUser}
