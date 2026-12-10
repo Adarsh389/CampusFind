@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 
 function AdminDashboard({ onClose }) {
+    const [activeTab, setActiveTab] = useState("overview");
+
     const [stats, setStats] = useState({
         totalUsers: 0,
         totalItems: 0,
@@ -14,17 +16,23 @@ function AdminDashboard({ onClose }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const token = localStorage.getItem("token");
+    const [userSearch, setUserSearch] = useState("");
+    const [userRoleFilter, setUserRoleFilter] = useState("All");
+    const [itemSearch, setItemSearch] = useState("");
+    const [itemTypeFilter, setItemTypeFilter] = useState("All");
+
     const API = "https://campusfind-backend-i7hu.onrender.com/api";
 
-    const headers = {
-        Authorization: `Bearer ${token}`
-    };
+    const getHeaders = () => ({
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+    });
 
     const fetchDashboardData = async () => {
         try {
             setLoading(true);
             setError("");
+
+            const headers = getHeaders();
 
             const [statsResponse, usersResponse, itemsResponse] =
                 await Promise.all([
@@ -34,7 +42,7 @@ function AdminDashboard({ onClose }) {
                 ]);
 
             if (!statsResponse.ok || !usersResponse.ok || !itemsResponse.ok) {
-                throw new Error("Unable to load dashboard data.");
+                throw new Error("Unable to load dashboard data. Please log in again.");
             }
 
             const statsData = await statsResponse.json();
@@ -45,8 +53,8 @@ function AdminDashboard({ onClose }) {
             setUsers(usersData);
             setItems(itemsData);
 
-        } catch (error) {
-            setError(error.message);
+        } catch (err) {
+            setError(err.message);
         } finally {
             setLoading(false);
         }
@@ -64,7 +72,7 @@ function AdminDashboard({ onClose }) {
         try {
             const response = await fetch(`${API}/admin/items/${id}`, {
                 method: "DELETE",
-                headers
+                headers: getHeaders()
             });
 
             const data = await response.json();
@@ -74,10 +82,10 @@ function AdminDashboard({ onClose }) {
             }
 
             alert("Item deleted successfully!");
-            fetchDashboardData();
+            await fetchDashboardData();
 
-        } catch (error) {
-            alert(error.message);
+        } catch (err) {
+            alert(err.message);
         }
     };
 
@@ -90,7 +98,7 @@ function AdminDashboard({ onClose }) {
             const response = await fetch(`${API}/admin/users/${userId}/role`, {
                 method: "PUT",
                 headers: {
-                    ...headers,
+                    ...getHeaders(),
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({ role })
@@ -103,162 +111,468 @@ function AdminDashboard({ onClose }) {
             }
 
             alert("User role updated successfully!");
-            fetchDashboardData();
+            await fetchDashboardData();
 
-        } catch (error) {
-            alert(error.message);
+        } catch (err) {
+            alert(err.message);
         }
     };
 
-    const cardStyle = {
-        background: "#ffffff",
-        padding: "20px",
-        borderRadius: "12px",
-        boxShadow: "0 2px 10px rgba(0,0,0,0.08)"
-    };
+    const filteredUsers = users.filter((user) => {
+        const matchesSearch =
+            user.name?.toLowerCase().includes(userSearch.toLowerCase()) ||
+            user.email?.toLowerCase().includes(userSearch.toLowerCase());
 
-    if (loading) {
-        return <div style={{ padding: "30px" }}>Loading Admin Dashboard...</div>;
-    }
+        const matchesRole =
+            userRoleFilter === "All" || user.role === userRoleFilter;
 
-    return (
-        <div style={{
+        return matchesSearch && matchesRole;
+    });
+
+    const filteredItems = items.filter((item) => {
+        const searchText = itemSearch.toLowerCase();
+
+        const matchesSearch =
+            item.itemName?.toLowerCase().includes(searchText) ||
+            item.category?.toLowerCase().includes(searchText) ||
+            item.location?.toLowerCase().includes(searchText);
+
+        const matchesType =
+            itemTypeFilter === "All" || item.itemType === itemTypeFilter;
+
+        return matchesSearch && matchesType;
+    });
+
+    const styles = {
+        app: {
             position: "fixed",
             inset: 0,
             zIndex: 1000,
-            background: "#f4f6fb",
-            overflowY: "auto",
-            padding: "25px"
-        }}>
-            <div style={{ maxWidth: "1200px", margin: "auto" }}>
+            display: "flex",
+            background: "#f4f5fb",
+            color: "#24304a",
+            fontFamily: "Arial, sans-serif",
+            overflow: "hidden"
+        },
+        sidebar: {
+            width: "270px",
+            minWidth: "230px",
+            background: "#192957",
+            color: "white",
+            padding: "25px 15px",
+            display: "flex",
+            flexDirection: "column"
+        },
+        logo: {
+            fontSize: "25px",
+            fontWeight: "bold",
+            margin: "15px 10px 55px"
+        },
+        menuLabel: {
+            color: "#aebde9",
+            fontSize: "12px",
+            fontWeight: "bold",
+            letterSpacing: "1px",
+            margin: "0 12px 18px"
+        },
+        menuButton: (active) => ({
+            width: "100%",
+            padding: "16px",
+            marginBottom: "8px",
+            border: "none",
+            borderRadius: "10px",
+            background: active ? "#3459a7" : "transparent",
+            color: "white",
+            textAlign: "left",
+            fontSize: "15px",
+            fontWeight: active ? "bold" : "normal",
+            cursor: "pointer"
+        }),
+        backButton: {
+            marginTop: "auto",
+            padding: "16px",
+            border: "none",
+            borderTop: "1px solid #405078",
+            background: "transparent",
+            color: "white",
+            textAlign: "left",
+            cursor: "pointer",
+            fontSize: "15px"
+        },
+        main: {
+            flex: 1,
+            padding: "35px",
+            overflowY: "auto"
+        },
+        topBar: {
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "15px",
+            marginBottom: "35px"
+        },
+        heading: {
+            margin: 0,
+            fontSize: "30px",
+            color: "#192957"
+        },
+        subtitle: {
+            color: "#788398",
+            marginTop: "8px"
+        },
+        backWebsite: {
+            background: "white",
+            color: "#3459a7",
+            border: "1px solid #dce1ec",
+            borderRadius: "9px",
+            padding: "13px 20px",
+            cursor: "pointer",
+            fontWeight: "bold"
+        },
+        card: {
+            background: "white",
+            borderRadius: "15px",
+            padding: "22px",
+            boxShadow: "0 3px 15px rgba(0,0,0,0.04)"
+        },
+        sectionTitle: {
+            color: "#192957",
+            fontSize: "21px",
+            marginBottom: "18px"
+        },
+        table: {
+            width: "100%",
+            borderCollapse: "collapse",
+            minWidth: "650px"
+        },
+        th: {
+            padding: "16px",
+            textAlign: "left",
+            background: "#f7f8fc",
+            color: "#68758b",
+            fontSize: "13px"
+        },
+        td: {
+            padding: "17px 16px",
+            borderBottom: "1px solid #edf0f5",
+            fontSize: "14px"
+        },
+        searchInput: {
+            flex: 1,
+            minWidth: 0,
+            padding: "13px 15px",
+            border: "1px solid #dce1eb",
+            borderRadius: "9px",
+            fontSize: "14px"
+        },
+        select: {
+            padding: "13px",
+            border: "1px solid #dce1eb",
+            borderRadius: "9px",
+            background: "white"
+        },
+        actionButton: {
+            border: "none",
+            borderRadius: "7px",
+            padding: "9px 14px",
+            background: "#e8efff",
+            color: "#2452a0",
+            fontWeight: "bold",
+            cursor: "pointer"
+        }
+    };
 
-                <div style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: "25px"
-                }}>
+    const renderTable = (columns, rows) => (
+        <div style={{ ...styles.card, overflowX: "auto" }}>
+            <table style={styles.table}>
+                <thead>
+                    <tr>
+                        {columns.map((column) => (
+                            <th key={column} style={styles.th}>{column}</th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>{rows}</tbody>
+            </table>
+        </div>
+    );
+
+    if (loading) {
+        return (
+            <div style={{
+                position: "fixed",
+                inset: 0,
+                zIndex: 1000,
+                background: "#f4f5fb",
+                display: "grid",
+                placeItems: "center",
+                fontSize: "20px"
+            }}>
+                Loading Admin Dashboard...
+            </div>
+        );
+    }
+
+    return (
+        <div style={styles.app}>
+            <aside style={styles.sidebar}>
+                <div style={styles.logo}>
+                    Campus<span style={{ color: "#5b9aff" }}>Find</span>
+                </div>
+
+                <p style={styles.menuLabel}>MAIN MENU</p>
+
+                <button
+                    style={styles.menuButton(activeTab === "overview")}
+                    onClick={() => setActiveTab("overview")}
+                >
+                    📊 &nbsp; Overview
+                </button>
+
+                <button
+                    style={styles.menuButton(activeTab === "users")}
+                    onClick={() => setActiveTab("users")}
+                >
+                    👥 &nbsp; Users
+                </button>
+
+                <button
+                    style={styles.menuButton(activeTab === "items")}
+                    onClick={() => setActiveTab("items")}
+                >
+                    📦 &nbsp; Reported Items
+                </button>
+
+                <button style={styles.backButton} onClick={onClose}>
+                    ↩ &nbsp; Back to Website
+                </button>
+            </aside>
+
+            <main style={styles.main}>
+                <div style={styles.topBar}>
                     <div>
-                        <h1 style={{ color: "#172554", margin: 0 }}>
-                            Admin Dashboard
+                        <h1 style={styles.heading}>
+                            {activeTab === "overview"
+                                ? "Dashboard Overview"
+                                : activeTab === "users"
+                                    ? "User Management"
+                                    : "Reported Items"}
                         </h1>
-                        <p>Manage CampusFind users and reports.</p>
+                        <p style={styles.subtitle}>
+                            Welcome to CampusFind Administration Panel.
+                        </p>
                     </div>
 
-                    <button onClick={onClose}>
-                        Back to Website
+                    <button style={styles.backWebsite} onClick={onClose}>
+                        ← Back to Website
                     </button>
                 </div>
 
                 {error && (
-                    <p style={{ color: "red" }}>{error}</p>
+                    <div style={{ color: "#dc2626", marginBottom: "20px" }}>
+                        {error}
+                        <button
+                            onClick={fetchDashboardData}
+                            style={{ marginLeft: "12px" }}
+                        >
+                            Retry
+                        </button>
+                    </div>
                 )}
 
-                <h2>Dashboard Statistics</h2>
+                {activeTab === "overview" && (
+                    <>
+                        <h2 style={styles.sectionTitle}>Platform Statistics</h2>
 
-                <div style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                    gap: "15px",
-                    marginBottom: "30px"
-                }}>
-                    {[
-                        ["Total Users", stats.totalUsers],
-                        ["Total Items", stats.totalItems],
-                        ["Lost Items", stats.lostItems],
-                        ["Found Items", stats.foundItems]
-                    ].map(([label, value]) => (
-                        <div key={label} style={cardStyle}>
-                            <h3>{label}</h3>
-                            <h1 style={{ color: "#2563eb" }}>{value}</h1>
+                        <div style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+                            gap: "20px",
+                            marginBottom: "35px"
+                        }}>
+                            {[
+                                ["👥", "Total Users", stats.totalUsers],
+                                ["📦", "Total Items", stats.totalItems],
+                                ["🔍", "Lost Items", stats.lostItems],
+                                ["✅", "Found Items", stats.foundItems]
+                            ].map(([icon, label, value]) => (
+                                <div key={label} style={styles.card}>
+                                    <div style={{ fontSize: "24px" }}>{icon}</div>
+                                    <p style={{ color: "#788398" }}>{label}</p>
+                                    <h1 style={{
+                                        color: "#192957",
+                                        fontSize: "32px",
+                                        margin: 0
+                                    }}>
+                                        {value}
+                                    </h1>
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
 
-                <h2>Registered Users</h2>
+                        <h2 style={styles.sectionTitle}>Recent Registered Users</h2>
 
-                <div style={{ ...cardStyle, overflowX: "auto", marginBottom: "30px" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                        <thead>
-                            <tr>
-                                <th align="left">Name</th>
-                                <th align="left">Email</th>
-                                <th align="left">Role</th>
-                                <th align="left">Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {users.map(user => (
+                        {renderTable(
+                            ["NAME", "EMAIL", "ROLE"],
+                            users.slice(0, 5).map((user) => (
                                 <tr key={user._id}>
-                                    <td>{user.name}</td>
-                                    <td>{user.email}</td>
-                                    <td>{user.role}</td>
-                                    <td>
+                                    <td style={styles.td}>{user.name}</td>
+                                    <td style={styles.td}>{user.email}</td>
+                                    <td style={styles.td}>
+                                        <span style={{
+                                            background: user.role === "admin" ? "#eee7ff" : "#e1efff",
+                                            color: user.role === "admin" ? "#7135c8" : "#2452a0",
+                                            padding: "6px 12px",
+                                            borderRadius: "20px",
+                                            fontWeight: "bold"
+                                        }}>
+                                            {user.role === "admin" ? "Admin" : "Student"}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
+
+                        <h2 style={{ ...styles.sectionTitle, marginTop: "35px" }}>
+                            Recent Reported Items
+                        </h2>
+
+                        {renderTable(
+                            ["ITEM", "CATEGORY", "TYPE", "LOCATION"],
+                            items.slice(0, 5).map((item) => (
+                                <tr key={item._id}>
+                                    <td style={styles.td}>{item.itemName}</td>
+                                    <td style={styles.td}>{item.category}</td>
+                                    <td style={styles.td}>{item.itemType}</td>
+                                    <td style={styles.td}>{item.location}</td>
+                                </tr>
+                            ))
+                        )}
+                    </>
+                )}
+
+                {activeTab === "users" && (
+                    <>
+                        <h2 style={styles.sectionTitle}>
+                            Registered Users ({filteredUsers.length})
+                        </h2>
+
+                        <div style={{ ...styles.card, marginBottom: "20px" }}>
+                            <div style={{
+                                display: "flex",
+                                gap: "12px",
+                                flexWrap: "wrap"
+                            }}>
+                                <input
+                                    style={styles.searchInput}
+                                    placeholder="Search by name or email..."
+                                    value={userSearch}
+                                    onChange={(e) => setUserSearch(e.target.value)}
+                                />
+
+                                <select
+                                    style={styles.select}
+                                    value={userRoleFilter}
+                                    onChange={(e) => setUserRoleFilter(e.target.value)}
+                                >
+                                    <option value="All">All Roles</option>
+                                    <option value="student">Students</option>
+                                    <option value="admin">Admins</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        {renderTable(
+                            ["NAME", "EMAIL", "ROLE", "ACTION"],
+                            filteredUsers.map((user) => (
+                                <tr key={user._id}>
+                                    <td style={styles.td}>{user.name}</td>
+                                    <td style={styles.td}>{user.email}</td>
+                                    <td style={styles.td}>{user.role}</td>
+                                    <td style={styles.td}>
                                         <button
-                                            onClick={() =>
-                                                changeRole(
-                                                    user._id,
-                                                    user.role === "admin" ? "student" : "admin"
-                                                )
-                                            }
+                                            style={styles.actionButton}
+                                            onClick={() => changeRole(
+                                                user._id,
+                                                user.role === "admin" ? "student" : "admin"
+                                            )}
                                         >
                                             Make {user.role === "admin" ? "Student" : "Admin"}
                                         </button>
                                     </td>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            ))
+                        )}
+                    </>
+                )}
 
-                    {users.length === 0 && <p>No users found.</p>}
-                </div>
+                {activeTab === "items" && (
+                    <>
+                        <h2 style={styles.sectionTitle}>
+                            Manage Reported Items ({filteredItems.length})
+                        </h2>
 
-                <h2>Manage Reported Items</h2>
+                        <div style={{ ...styles.card, marginBottom: "20px" }}>
+                            <div style={{
+                                display: "flex",
+                                gap: "12px",
+                                flexWrap: "wrap"
+                            }}>
+                                <input
+                                    style={styles.searchInput}
+                                    placeholder="Search item, category or location..."
+                                    value={itemSearch}
+                                    onChange={(e) => setItemSearch(e.target.value)}
+                                />
 
-                <div style={{ ...cardStyle, overflowX: "auto" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                        <thead>
-                            <tr>
-                                <th align="left">Item Name</th>
-                                <th align="left">Category</th>
-                                <th align="left">Type</th>
-                                <th align="left">Location</th>
-                                <th align="left">Action</th>
-                            </tr>
-                        </thead>
+                                <select
+                                    style={styles.select}
+                                    value={itemTypeFilter}
+                                    onChange={(e) => setItemTypeFilter(e.target.value)}
+                                >
+                                    <option value="All">All Types</option>
+                                    <option value="Lost">Lost</option>
+                                    <option value="Found">Found</option>
+                                </select>
+                            </div>
+                        </div>
 
-                        <tbody>
-                            {items.map(item => (
+                        {renderTable(
+                            ["ITEM NAME", "CATEGORY", "TYPE", "LOCATION", "ACTION"],
+                            filteredItems.map((item) => (
                                 <tr key={item._id}>
-                                    <td>{item.itemName}</td>
-                                    <td>{item.category}</td>
-                                    <td>{item.itemType}</td>
-                                    <td>{item.location}</td>
-                                    <td>
+                                    <td style={styles.td}>{item.itemName}</td>
+                                    <td style={styles.td}>{item.category}</td>
+                                    <td style={styles.td}>
+                                        <span style={{
+                                            background: item.itemType === "Lost" ? "#ffe3e3" : "#dcfce7",
+                                            color: item.itemType === "Lost" ? "#b91c1c" : "#15803d",
+                                            padding: "6px 12px",
+                                            borderRadius: "20px",
+                                            fontWeight: "bold"
+                                        }}>
+                                            {item.itemType}
+                                        </span>
+                                    </td>
+                                    <td style={styles.td}>{item.location}</td>
+                                    <td style={styles.td}>
                                         <button
                                             onClick={() => deleteItem(item._id)}
                                             style={{
-                                                background: "#dc2626",
-                                                color: "white",
-                                                border: "none",
-                                                padding: "7px 12px",
-                                                borderRadius: "5px",
-                                                cursor: "pointer"
+                                                ...styles.actionButton,
+                                                background: "#ffe1e1",
+                                                color: "#b91c1c"
                                             }}
                                         >
                                             Delete
                                         </button>
                                     </td>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-
-                    {items.length === 0 && <p>No reported items found.</p>}
-                </div>
-
-            </div>
+                            ))
+                        )}
+                    </>
+                )}
+            </main>
         </div>
     );
 }
