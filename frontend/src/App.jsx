@@ -6,6 +6,7 @@ import ReportItem from "./components/ReportItem";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import AdminDashboard from "./components/AdminDashboard";
+import UserProfile from "./components/UserProfile";
 
 function App() {
   const [search, setSearch] = useState("");
@@ -18,6 +19,7 @@ function App() {
   const [showLogin, setShowLogin] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [showAdminDashboard, setShowAdminDashboard] = useState(false);
+  const [showUserProfile, setShowUserProfile] = useState(false);
   const [currentUser, setCurrentUser] = useState(
     JSON.parse(localStorage.getItem("user")) || null
   );
@@ -88,6 +90,9 @@ function App() {
           {currentUser ? (
             <>
               <span>Welcome, {currentUser.name}</span>
+              <button onClick={() => setShowUserProfile(true)}>
+                My Profile
+              </button>
               {currentUser.role === "admin" && (
                 <button
                   onClick={() => setShowAdminDashboard(true)}
@@ -310,6 +315,12 @@ function App() {
       {showAdminDashboard && currentUser?.role === "admin" && (
         <AdminDashboard
           onClose={() => setShowAdminDashboard(false)}
+        />
+      )}
+      {showUserProfile && currentUser && (
+        <UserProfile
+          currentUser={currentUser}
+          onClose={() => setShowUserProfile(false)}
         />
       )}
       {showReportForm && (

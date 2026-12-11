@@ -115,3 +115,35 @@ router.post("/login", async (req, res) => {
 });
 
 module.exports = router;
+
+// USER PROFILE API
+router.get("/profile", require("../middleware/authMiddleware"), async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        const Item = require("../models/Item");
+
+        const items = await Item.find({
+            postedById: user._id
+        }).sort({ createdAt: -1 });
+
+        res.status(200).json({
+            message: "Profile fetched successfully",
+            user,
+            items
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch profile",
+            error: error.message
+        });
+    }
+});
+

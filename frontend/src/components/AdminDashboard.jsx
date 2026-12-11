@@ -3,6 +3,17 @@ import { useState, useEffect } from "react";
 
 function AdminDashboard({ onClose }) {
     const [activeTab, setActiveTab] = useState("overview");
+    const [isMobile, setIsMobile] = useState(window.innerWidth <= 600);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth <= 600);
+        };
+
+        window.addEventListener("resize", handleResize);
+
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
 
     const [stats, setStats] = useState({
         totalUsers: 0,
@@ -144,65 +155,83 @@ function AdminDashboard({ onClose }) {
     });
 
     const styles = {
+
         app: {
             position: "fixed",
             inset: 0,
             zIndex: 1000,
             display: "flex",
+            flexDirection: isMobile ? "column" : "row",
             background: "#f4f5fb",
             color: "#24304a",
             fontFamily: "Arial, sans-serif",
-            overflow: "hidden"
+            overflow: "auto"
         },
+
         sidebar: {
-            width: "270px",
-            minWidth: "230px",
+            width: isMobile ? "100%" : "270px",
+            minWidth: isMobile ? "0" : "230px",
             background: "#192957",
             color: "white",
-            padding: "25px 15px",
+            padding: isMobile ? "12px" : "25px 15px",
             display: "flex",
-            flexDirection: "column"
+            flexDirection: isMobile ? "row" : "column",
+            flexWrap: isMobile ? "wrap" : "nowrap",
+            alignItems: isMobile ? "center" : "stretch",
+            gap: isMobile ? "8px" : "0"
         },
         logo: {
+            width: isMobile ? "100%" : "auto",
             fontSize: "25px",
             fontWeight: "bold",
-            margin: "15px 10px 55px"
+            margin: isMobile ? "5px" : "15px 10px 55px"
         },
+
         menuLabel: {
+            display: isMobile ? "none" : "block",
             color: "#aebde9",
             fontSize: "12px",
             fontWeight: "bold",
             letterSpacing: "1px",
             margin: "0 12px 18px"
         },
+
+
         menuButton: (active) => ({
-            width: "100%",
-            padding: "16px",
-            marginBottom: "8px",
+            width: isMobile ? "auto" : "100%",
+            flex: isMobile ? "1 1 30%" : "none",
+            padding: isMobile ? "12px 8px" : "16px",
+            marginBottom: isMobile ? "0" : "8px",
             border: "none",
             borderRadius: "10px",
             background: active ? "#3459a7" : "transparent",
             color: "white",
-            textAlign: "left",
-            fontSize: "15px",
+            textAlign: "center",
+            fontSize: isMobile ? "12px" : "15px",
             fontWeight: active ? "bold" : "normal",
             cursor: "pointer"
         }),
+
+
         backButton: {
-            marginTop: "auto",
-            padding: "16px",
+            marginTop: isMobile ? "0" : "auto",
+            width: isMobile ? "100%" : "auto",
+            padding: "12px",
             border: "none",
-            borderTop: "1px solid #405078",
+            borderTop: isMobile ? "1px solid #405078" : "1px solid #405078",
             background: "transparent",
             color: "white",
             textAlign: "left",
             cursor: "pointer",
-            fontSize: "15px"
+            fontSize: "14px"
         },
+
         main: {
             flex: 1,
-            padding: "35px",
-            overflowY: "auto"
+            minWidth: 0,
+            padding: isMobile ? "18px 12px" : "35px",
+            overflowY: "auto",
+            overflowX: "hidden"
         },
         topBar: {
             display: "flex",
@@ -221,6 +250,7 @@ function AdminDashboard({ onClose }) {
             marginTop: "8px"
         },
         backWebsite: {
+            display: isMobile ? "none" : "inline-block",
             background: "white",
             color: "#3459a7",
             border: "1px solid #dce1ec",
@@ -386,7 +416,9 @@ function AdminDashboard({ onClose }) {
 
                         <div style={{
                             display: "grid",
-                            gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+                            gridTemplateColumns: isMobile
+                                ? "repeat(2, minmax(0, 1fr))"
+                                : "repeat(auto-fit, minmax(190px, 1fr))",
                             gap: "20px",
                             marginBottom: "35px"
                         }}>

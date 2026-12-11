@@ -795,3 +795,59 @@ a {
     font-size: 19px;
     cursor: pointer;
 }
+
+/* Mobile Navbar Improvements */
+@media (max-width: 600px) {
+  .navbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 5%;
+  }
+
+  .navbar > .logo {
+    width: 100%;
+    font-size: 23px;
+  }
+
+  .nav-actions {
+    order: 2;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-actions > span {
+    flex: 1 0 100%;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .nav-actions > button {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #26344c;
+    font-size: 13px;
+    white-space: normal;
+  }
+
+  .nav-actions > button.signup-btn {
+    background: #3978ed;
+    color: white;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 5px;
+  }
+}
