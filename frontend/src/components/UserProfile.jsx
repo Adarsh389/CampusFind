@@ -6,6 +6,20 @@ function UserProfile({ currentUser, onClose }) {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [isMobile, setIsMobile] = useState(window.innerWidth <= 600);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth <= 600);
+        };
+
+        window.addEventListener("resize", handleResize);
+
+        return () => {
+            window.removeEventListener("resize", handleResize);
+        };
+    }, []);
+
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -38,6 +52,150 @@ function UserProfile({ currentUser, onClose }) {
 
         fetchProfile();
     }, []);
+
+    const styles = {
+        overlay: {
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.65)",
+            zIndex: 2000,
+            overflowY: "auto",
+            padding: "30px 15px"
+        },
+        container: {
+            width: "100%",
+            maxWidth: "950px",
+            boxSizing: "border-box",
+            margin: "20px auto",
+            background: "#ffffff",
+            borderRadius: "18px",
+            padding: "30px",
+            color: "#1e293b"
+        },
+        header: {
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "25px"
+        },
+        heading: {
+            margin: 0,
+            fontSize: "28px"
+        },
+        subtitle: {
+            color: "#64748b",
+            marginTop: "6px"
+        },
+        closeButton: {
+            border: "none",
+            background: "#f1f5f9",
+            borderRadius: "8px",
+            padding: "10px 14px",
+            cursor: "pointer",
+            fontSize: "18px"
+        },
+        profileCard: {
+            display: "flex",
+            alignItems: "center",
+            gap: isMobile ? "14px" : "20px",
+            padding: isMobile ? "18px 14px" : "25px",
+            background: "#f8fafc",
+            borderRadius: "14px",
+            marginBottom: "30px"
+        },
+        avatar: {
+            width: "75px",
+            height: "75px",
+            minWidth: "75px",
+            minHeight: "75px",
+            flex: "0 0 75px",
+            borderRadius: "50%",
+            background: "#2563eb",
+            color: "white",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "32px",
+            fontWeight: "bold"
+        },
+        name: {
+            margin: "0 0 6px"
+        },
+        email: {
+            color: "#64748b",
+            margin: "0 0 8px"
+        },
+        role: {
+            background: "#dbeafe",
+            color: "#1d4ed8",
+            padding: "5px 12px",
+            borderRadius: "20px",
+            fontSize: "12px",
+            textTransform: "capitalize"
+        },
+        sectionTitle: {
+            marginBottom: "18px"
+        },
+        stats: {
+            display: "grid",
+            gridTemplateColumns: isMobile
+                ? "repeat(2, minmax(0, 1fr))"
+                : "repeat(3, minmax(0, 1fr))",
+            gap: "12px",
+            marginBottom: "30px"
+        },
+        statCard: {
+            background: "#eff6ff",
+            padding: "18px",
+            borderRadius: "12px",
+            textAlign: "center"
+        },
+        itemGrid: {
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+            gap: "18px"
+        },
+        itemCard: {
+            border: "1px solid #e2e8f0",
+            borderRadius: "14px",
+            overflow: "hidden",
+            background: "#ffffff",
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.06)",
+            transition: "transform 0.2s ease"
+        },
+        itemImage: {
+            width: "100%",
+            height: "170px",
+            objectFit: "cover"
+        },
+        itemContent: {
+            padding: "18px"
+        },
+        badge: {
+            display: "inline-block",
+            padding: "5px 12px",
+            borderRadius: "20px",
+            fontSize: "12px",
+            fontWeight: "bold",
+            marginBottom: "10px"
+        },
+        empty: {
+            textAlign: "center",
+            padding: "35px",
+            color: "#64748b",
+            background: "#f8fafc",
+            borderRadius: "12px"
+        },
+        message: {
+            position: "fixed",
+            inset: 0,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            background: "white",
+            zIndex: 3000
+        }
+    };
 
     if (loading) {
         return <div style={styles.message}>Loading profile...</div>;
@@ -97,7 +255,10 @@ function UserProfile({ currentUser, onClose }) {
                         <p>Lost Items</p>
                     </div>
 
-                    <div style={styles.statCard}>
+                    <div style={{
+                        ...styles.statCard,
+                        gridColumn: isMobile ? "1 / -1" : "auto"
+                    }}>
                         <h2>
                             {items.filter(item => item.itemType === "Found").length}
                         </h2>
@@ -154,143 +315,6 @@ function UserProfile({ currentUser, onClose }) {
     );
 }
 
-const styles = {
-    overlay: {
-        position: "fixed",
-        inset: 0,
-        background: "rgba(15, 23, 42, 0.65)",
-        zIndex: 2000,
-        overflowY: "auto",
-        padding: "30px 15px"
-    },
-    container: {
-        width: "100%",
-        maxWidth: "950px",
-        boxSizing: "border-box",
-        margin: "20px auto",
-        background: "#ffffff",
-        borderRadius: "18px",
-        padding: "30px",
-        color: "#1e293b"
-    },
-    header: {
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: "25px"
-    },
-    heading: {
-        margin: 0,
-        fontSize: "28px"
-    },
-    subtitle: {
-        color: "#64748b",
-        marginTop: "6px"
-    },
-    closeButton: {
-        border: "none",
-        background: "#f1f5f9",
-        borderRadius: "8px",
-        padding: "10px 14px",
-        cursor: "pointer",
-        fontSize: "18px"
-    },
-    profileCard: {
-        display: "flex",
-        alignItems: "center",
-        gap: "20px",
-        padding: "25px",
-        background: "#f8fafc",
-        borderRadius: "14px",
-        marginBottom: "30px"
-    },
-    avatar: {
-        width: "75px",
-        height: "75px",
-        borderRadius: "50%",
-        background: "#2563eb",
-        color: "white",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: "32px",
-        fontWeight: "bold"
-    },
-    name: {
-        margin: "0 0 6px"
-    },
-    email: {
-        color: "#64748b",
-        margin: "0 0 8px"
-    },
-    role: {
-        background: "#dbeafe",
-        color: "#1d4ed8",
-        padding: "5px 12px",
-        borderRadius: "20px",
-        fontSize: "12px",
-        textTransform: "capitalize"
-    },
-    sectionTitle: {
-        marginBottom: "18px"
-    },
-    stats: {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-        gap: "15px",
-        marginBottom: "30px"
-    },
-    statCard: {
-        background: "#eff6ff",
-        padding: "18px",
-        borderRadius: "12px",
-        textAlign: "center"
-    },
-    itemGrid: {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-        gap: "18px"
-    },
-    itemCard: {
-        border: "1px solid #e2e8f0",
-        borderRadius: "14px",
-        overflow: "hidden",
-        background: "#ffffff",
-        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.06)",
-        transition: "transform 0.2s ease"
-    },
-    itemImage: {
-        width: "100%",
-        height: "170px",
-        objectFit: "cover"
-    },
-    itemContent: {
-        padding: "18px"
-    },
-    badge: {
-        display: "inline-block",
-        padding: "5px 12px",
-        borderRadius: "20px",
-        fontSize: "12px",
-        fontWeight: "bold",
-        marginBottom: "10px"
-    },
-    empty: {
-        textAlign: "center",
-        padding: "35px",
-        color: "#64748b",
-        background: "#f8fafc",
-        borderRadius: "12px"
-    },
-    message: {
-        position: "fixed",
-        inset: 0,
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        background: "white",
-        zIndex: 3000
-    }
-};
+
 
 export default UserProfile;
