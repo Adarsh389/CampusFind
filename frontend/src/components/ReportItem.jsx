@@ -8,21 +8,44 @@ function ReportItem({ user, onClose, onItemAdded }) {
         category: "",
         location: "",
         date: "",
-        itemType: "Lost",
-        image: "",
-        postedBy: user?.name || ""
+        itemType: "Lost"
     });
 
+    const [imageFile, setImageFile] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
     const handleChange = (e) => {
         const { name, value } = e.target;
 
-        setFormData({
-            ...formData,
-            [name]: value,
-        });
+        setFormData((previous) => ({
+            ...previous,
+            [name]: value
+        }));
+    };
+
+    const handleImageChange = (e) => {
+        const file = e.target.files?.[0];
+
+        if (!file) {
+            setImageFile(null);
+            return;
+        }
+
+        if (!file.type.startsWith("image/")) {
+            setError("Please select a valid image.");
+            e.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError("Image size must be less than 5 MB.");
+            e.target.value = "";
+            return;
+        }
+
+        setError("");
+        setImageFile(file);
     };
 
     const handleSubmit = async (e) => {
@@ -31,22 +54,33 @@ function ReportItem({ user, onClose, onItemAdded }) {
         setError("");
 
         try {
+            const uploadData = new FormData();
+
+            Object.entries(formData).forEach(([key, value]) => {
+                uploadData.append(key, value);
+            });
+
+            if (imageFile) {
+                uploadData.append("image", imageFile);
+            }
+
             const response = await fetch(
                 "https://campusfind-backend-i7hu.onrender.com/api/items/add",
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${localStorage.getItem("token")}`,
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
                     },
-                    body: JSON.stringify(formData),
+                    body: uploadData
                 }
             );
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Unable to report item");
+                throw new Error(
+                    data.error || data.message || "Unable to report item"
+                );
             }
 
             alert("Item reported successfully!");
@@ -126,6 +160,20 @@ function ReportItem({ user, onClose, onItemAdded }) {
                         required
                     />
 
+                    <label>Upload Item Photo (Optional)</label>
+                    <input
+                        type="file"
+                        name="image"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                    />
+
+                    {imageFile && (
+                        <p style={{ color: "#15803d", fontSize: "13px" }}>
+                            Selected: {imageFile.name}
+                        </p>
+                    )}
+
                     <label>Report Type</label>
                     <select
                         name="itemType"
@@ -139,7 +187,7 @@ function ReportItem({ user, onClose, onItemAdded }) {
                     {error && <p className="report-error">{error}</p>}
 
                     <button type="submit" disabled={loading}>
-                        {loading ? "Submitting..." : "Submit Report"}
+                        {loading ? "Uploading..." : "Submit Report"}
                     </button>
                 </form>
             </div>

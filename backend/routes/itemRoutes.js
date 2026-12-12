@@ -4,10 +4,13 @@ const router = express.Router();
 const Item = require("../models/Item");
 const User = require("../models/User");
 const authMiddleware = require("../middleware/authMiddleware");
+const upload = require("../middleware/uploadMiddleware");
+const cloudinary = require("../config/cloudinary");
 
 // API 1: Add a new lost or found item
 
-router.post("/add", authMiddleware, async (req, res) => {
+
+router.post("/add", authMiddleware, upload.single("image"), async (req, res) => {
     try {
         const user = await User.findById(req.user.id);
 
@@ -17,8 +20,25 @@ router.post("/add", authMiddleware, async (req, res) => {
             });
         }
 
+        let imageUrl = "";
+
+        // Upload image to Cloudinary if a file was selected
+        if (req.file) {
+            const base64Image = `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`;
+
+            const uploadResult = await cloudinary.uploader.upload(
+                base64Image,
+                {
+                    folder: "campusfind/items"
+                }
+            );
+
+            imageUrl = uploadResult.secure_url;
+        }
+
         const newItem = new Item({
             ...req.body,
+            image: imageUrl,
             postedBy: user.name,
             postedById: user._id
         });
@@ -37,6 +57,7 @@ router.post("/add", authMiddleware, async (req, res) => {
         });
     }
 });
+
 
 // API 4: Delete an item by ID
 

@@ -851,3 +851,62 @@ a {
     margin-top: 5px;
   }
 }
+.item-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+/* Uniform item image dimensions */
+.item-image {
+    height: 165px;
+    overflow: hidden;
+}
+
+.item-photo {
+    width: 100%;
+    height: 165px;
+    object-fit: cover;
+    display: block;
+}
+/* Item Details Image */
+.detail-item-image {
+    width: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    background: #f1f5f9;
+    border-radius: 12px;
+    margin: 15px 0;
+    display: block;
+}
+
+.detail-image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    margin: 15px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.detail-image-wrapper .detail-item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    margin: 0;
+    border-radius: 0;
+}
+
+.detail-image-wrapper .item-status {
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+}
+
+.detail-image-placeholder {
+    font-size: 75px;
+}

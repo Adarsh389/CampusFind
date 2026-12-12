@@ -48,13 +48,26 @@ function ItemDetails({ item, onClose, onDelete }) {
                     ✕
                 </button>
 
+
                 <h2>Item Details</h2>
 
-                <span
-                    className={`item-status ${item.itemType.toLowerCase()}`}
-                >
-                    {item.itemType.toUpperCase()}
-                </span>
+                <div className="detail-image-wrapper">
+                    {item.image ? (
+                        <img
+                            src={item.image}
+                            alt={item.itemName}
+                            className="detail-item-image"
+                        />
+                    ) : (
+                        <div className="detail-image-placeholder">📦</div>
+                    )}
+
+                    <span className={`item-status ${item.itemType.toLowerCase()}`}>
+                        {item.itemType.toUpperCase()}
+                    </span>
+                </div>
+
+
 
                 <h3>{item.itemName}</h3>
 

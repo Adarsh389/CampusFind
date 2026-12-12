@@ -255,7 +255,15 @@ function App() {
             filteredItems.map((item) => (
               <div className="item-card" key={item._id}>
                 <div className="item-image">
-                  <span className="item-emoji">📦</span>
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.itemName}
+                      className="item-photo"
+                    />
+                  ) : (
+                    <span className="item-emoji">📦</span>
+                  )}
 
                   <span
                     className={`item-status ${item.itemType.toLowerCase()}`}
