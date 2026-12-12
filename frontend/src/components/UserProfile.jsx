@@ -168,6 +168,18 @@ function UserProfile({ currentUser, onClose }) {
             height: "170px",
             objectFit: "cover"
         },
+
+        itemImagePlaceholder: {
+            width: "100%",
+            height: "170px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "#f0f5ff",
+            fontSize: "70px",
+            boxSizing: "border-box"
+        },
+
         itemContent: {
             padding: "18px"
         },
@@ -274,13 +286,19 @@ function UserProfile({ currentUser, onClose }) {
                     <div style={styles.itemGrid}>
                         {items.map(item => (
                             <div key={item._id} style={styles.itemCard}>
-                                {item.image && (
+
+                                {item.image ? (
                                     <img
                                         src={item.image}
                                         alt={item.itemName}
                                         style={styles.itemImage}
                                     />
+                                ) : (
+                                    <div style={styles.itemImagePlaceholder}>
+                                        📦
+                                    </div>
                                 )}
+
 
                                 <div style={styles.itemContent}>
                                     <h3 style={{ marginBottom: "8px", fontSize: "20px" }}>
