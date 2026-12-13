@@ -100,6 +100,61 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     }
 });
 
+
+// API: Update item status (Owner or Admin only)
+
+router.patch("/:id/status", authMiddleware, async (req, res) => {
+    try {
+        const { status } = req.body;
+
+        const allowedStatuses = ["Active", "Returned", "Resolved"];
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Invalid item status."
+            });
+        }
+
+        const item = await Item.findById(req.params.id);
+
+        if (!item) {
+            return res.status(404).json({
+                message: "Item not found."
+            });
+        }
+
+        const isOwner =
+            item.postedById &&
+            item.postedById.toString() === req.user.id;
+
+        const isAdmin = req.user.role === "admin";
+
+        if (!isOwner && !isAdmin) {
+            return res.status(403).json({
+                message: "You are not authorized to update this item."
+            });
+        }
+
+        item.status = status;
+        item.statusUpdatedAt = new Date();
+        item.statusUpdatedBy = req.user.id;
+
+        await item.save();
+
+        res.status(200).json({
+            message: "Item status updated successfully!",
+            item
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Error updating item status",
+            error: error.message
+        });
+    }
+});
+
+
 module.exports = router;
 
 // API 2: Get all lost and found items

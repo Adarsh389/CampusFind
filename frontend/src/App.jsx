@@ -12,6 +12,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [items, setItems] = useState([]);
   const [filterType, setFilterType] = useState("All");
+  const [filterStatus, setFilterStatus] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showReportForm, setShowReportForm] = useState(false);
@@ -57,6 +58,7 @@ function App() {
   }, []);
 
   // Search items
+
   const filteredItems = items.filter((item) => {
     const matchesSearch =
       `${item.itemName} ${item.category} ${item.location}`
@@ -66,8 +68,13 @@ function App() {
     const matchesType =
       filterType === "All" || item.itemType === filterType;
 
-    return matchesSearch && matchesType;
+    const matchesStatus =
+      filterStatus === "All" ||
+      (item.status || "Active") === filterStatus;
+
+    return matchesSearch && matchesType && matchesStatus;
   });
+
 
   return (
     <div className="app">
@@ -212,6 +219,19 @@ function App() {
             </button>
           ))}
         </div>
+
+        <div className="filter-buttons status-filter-buttons">
+          {["All", "Active", "Returned", "Resolved"].map((status) => (
+            <button
+              key={status}
+              className={filterStatus === status ? "active-filter" : ""}
+              onClick={() => setFilterStatus(status)}
+            >
+              {status === "All" ? "All Statuses" : status}
+            </button>
+          ))}
+        </div>
+
       </section>
 
       {/* Statistics */}
@@ -270,6 +290,11 @@ function App() {
                   >
                     {item.itemType.toUpperCase()}
                   </span>
+                  {item.status && item.status !== "Active" && (
+                    <span className={`resolution-badge ${item.status.toLowerCase()}`}>
+                      {item.status}
+                    </span>
+                  )}
                 </div>
 
                 <div className="item-details">
@@ -344,6 +369,16 @@ function App() {
       {selectedItem && (
         <ItemDetails
           item={selectedItem}
+          currentUser={currentUser}
+          onItemUpdated={(updatedItem) => {
+            setItems((previousItems) =>
+              previousItems.map((item) =>
+                item._id === updatedItem._id ? updatedItem : item
+              )
+            );
+
+            setSelectedItem(updatedItem);
+          }}
           onClose={() => setSelectedItem(null)}
           onDelete={(deletedId) => {
             setItems((previousItems) =>

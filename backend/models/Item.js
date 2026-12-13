@@ -33,6 +33,23 @@ const itemSchema = new mongoose.Schema(
             required: true
         },
 
+        status: {
+            type: String,
+            enum: ["Active", "Returned", "Resolved"],
+            default: "Active"
+        },
+
+        statusUpdatedAt: {
+            type: Date,
+            default: null
+        },
+
+        statusUpdatedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null
+        },
+
         image: {
             type: String,
             default: ""
