@@ -155,6 +155,93 @@ router.patch("/:id/status", authMiddleware, async (req, res) => {
 });
 
 
+// API: Edit an item (Owner or Admin only)
+
+router.put("/:id", authMiddleware, upload.single("image"), async (req, res) => {
+    try {
+        const item = await Item.findById(req.params.id);
+
+        if (!item) {
+            return res.status(404).json({
+                message: "Item not found."
+            });
+        }
+
+        // Check ownership or admin permission
+        const isOwner =
+            item.postedById &&
+            item.postedById.toString() === req.user.id;
+
+        const isAdmin = req.user.role === "admin";
+
+        if (!isOwner && !isAdmin) {
+            return res.status(403).json({
+                message: "You are not authorized to edit this item."
+            });
+        }
+
+        const {
+            itemName,
+            description,
+            category,
+            location,
+            date,
+            itemType
+        } = req.body;
+
+        // Validate required fields
+        if (
+            !itemName?.trim() ||
+            !description?.trim() ||
+            !category?.trim() ||
+            !location?.trim() ||
+            !date ||
+            !["Lost", "Found"].includes(itemType)
+        ) {
+            return res.status(400).json({
+                message: "Please provide all required item details."
+            });
+        }
+
+        // Update item information
+        item.itemName = itemName.trim();
+        item.description = description.trim();
+        item.category = category.trim();
+        item.location = location.trim();
+        item.date = date;
+        item.itemType = itemType;
+
+        // Upload a new image only if one was selected
+        if (req.file) {
+            const base64Image =
+                `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`;
+
+            const uploadResult = await cloudinary.uploader.upload(
+                base64Image,
+                {
+                    folder: "campusfind/items"
+                }
+            );
+
+            item.image = uploadResult.secure_url;
+        }
+
+        const updatedItem = await item.save();
+
+        res.status(200).json({
+            message: "Item updated successfully!",
+            item: updatedItem
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Error updating item",
+            error: error.message
+        });
+    }
+});
+
+
 module.exports = router;
 
 // API 2: Get all lost and found items

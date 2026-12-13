@@ -2,12 +2,94 @@ import { useState } from "react";
 function ItemDetails({ item, currentUser, onClose, onDelete, onItemUpdated }) {
     const [deleting, setDeleting] = useState(false);
     const [updatingStatus, setUpdatingStatus] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [savingEdit, setSavingEdit] = useState(false);
+    const [editImage, setEditImage] = useState(null);
+
+    const [editData, setEditData] = useState({
+        itemName: item?.itemName || "",
+        description: item?.description || "",
+        category: item?.category || "",
+        location: item?.location || "",
+        date: item?.date
+            ? new Date(item.date).toISOString().split("T")[0]
+            : "",
+        itemType: item?.itemType || "Lost"
+    });
+
+    const handleEditChange = (e) => {
+        const { name, value } = e.target;
+
+        setEditData((previous) => ({
+            ...previous,
+            [name]: value
+        }));
+    };
+
+    const handleEditSubmit = async (e) => {
+        e.preventDefault();
+        setSavingEdit(true);
+
+        try {
+            const uploadData = new FormData();
+
+            Object.entries(editData).forEach(([key, value]) => {
+                uploadData.append(key, value);
+            });
+
+            if (editImage) {
+                uploadData.append("image", editImage);
+            }
+
+            const response = await fetch(
+                `https://campusfind-backend-i7hu.onrender.com/api/items/${item._id}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    },
+                    body: uploadData
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to update item");
+            }
+
+            onItemUpdated(data.item);
+            setIsEditing(false);
+            setEditImage(null);
+
+            alert("Item updated successfully!");
+
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            setSavingEdit(false);
+        }
+    };
+
     const isOwner =
         item?.postedById?.toString() ===
         (currentUser?._id || currentUser?.id)?.toString();
 
     const canUpdateStatus =
         currentUser && (isOwner || currentUser.role === "admin");
+    console.log("Permission Debug:", {
+        currentUser,
+        itemOwner: item?.postedById,
+        isOwner,
+        canUpdateStatus
+    });
+    console.log("EDIT BUTTON CHECK:", {
+        itemOwnerId: item?.postedById,
+        currentUserId: currentUser?._id || currentUser?.id,
+        userRole: currentUser?.role,
+        isOwner,
+        canUpdateStatus
+    });
 
     const handleDelete = async () => {
         const confirmDelete = window.confirm(
@@ -91,98 +173,219 @@ function ItemDetails({ item, currentUser, onClose, onDelete, onItemUpdated }) {
                 </button>
 
 
-                <h2>Item Details</h2>
 
-                <div className="detail-image-wrapper">
-                    {item.image ? (
-                        <img
-                            src={item.image}
-                            alt={item.itemName}
-                            className="detail-item-image"
-                        />
-                    ) : (
-                        <div className="detail-image-placeholder">📦</div>
-                    )}
+                {isEditing ? (
+                    <>
+                        <h2>Edit Item Details</h2>
 
-                    <span className={`item-status ${item.itemType.toLowerCase()}`}>
-                        {item.itemType.toUpperCase()}
-                    </span>
-                </div>
+                        <form onSubmit={handleEditSubmit} className="edit-item-form">
 
+                            {item.image && (
+                                <img
+                                    src={item.image}
+                                    alt={item.itemName}
+                                    className="detail-item-image"
+                                />
+                            )}
 
+                            <label>Item Name</label>
+                            <input
+                                type="text"
+                                name="itemName"
+                                value={editData.itemName}
+                                onChange={handleEditChange}
+                                required
+                            />
 
-                <h3>{item.itemName}</h3>
+                            <label>Description</label>
+                            <textarea
+                                name="description"
+                                value={editData.description}
+                                onChange={handleEditChange}
+                                required
+                            />
 
-                <p>
-                    <strong>Category:</strong> {item.category}
-                </p>
+                            <label>Category</label>
+                            <select
+                                name="category"
+                                value={editData.category}
+                                onChange={handleEditChange}
+                                required
+                            >
+                                <option value="Electronics">Electronics</option>
+                                <option value="Accessories">Accessories</option>
+                                <option value="Books">Books</option>
+                                <option value="Personal Items">Personal Items</option>
+                                <option value="Documents">Documents</option>
+                                <option value="Others">Others</option>
+                            </select>
 
-                <p>
-                    <strong>Description:</strong> {item.description}
-                </p>
+                            <label>Location</label>
+                            <input
+                                type="text"
+                                name="location"
+                                value={editData.location}
+                                onChange={handleEditChange}
+                                required
+                            />
 
-                <p>
-                    <strong>Location:</strong> {item.location}
-                </p>
+                            <label>Date</label>
+                            <input
+                                type="date"
+                                name="date"
+                                value={editData.date}
+                                onChange={handleEditChange}
+                                required
+                            />
 
-                <p>
-                    <strong>Date:</strong>{" "}
-                    {new Date(item.date).toLocaleDateString("en-IN")}
-                </p>
+                            <label>Report Type</label>
+                            <select
+                                name="itemType"
+                                value={editData.itemType}
+                                onChange={handleEditChange}
+                            >
+                                <option value="Lost">Lost Item</option>
+                                <option value="Found">Found Item</option>
+                            </select>
 
-                <p>
-                    <strong>Reported by:</strong> {item.postedBy}
-                </p>
+                            <label>Replace Item Photo (Optional)</label>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
 
-
-                <div className="status-section">
-                    <h3>Item Status</h3>
-
-                    <span className={`current-status ${(
-                        item.status || "Active"
-                    ).toLowerCase()}`}>
-                        Current Status: {item.status || "Active"}
-                    </span>
-
-                    {canUpdateStatus && (
-                        <div className="status-actions">
-                            {["Active", "Returned", "Resolved"].map((status) => (
-                                <button
-                                    key={status}
-                                    type="button"
-                                    className={`status-option ${item.status === status ? "selected" : ""
-                                        }`}
-                                    onClick={() => handleStatusChange(status)}
-                                    disabled={
-                                        updatingStatus ||
-                                        (item.status || "Active") === status
+                                    if (file && file.size > 5 * 1024 * 1024) {
+                                        alert("Image must be smaller than 5 MB.");
+                                        e.target.value = "";
+                                        return;
                                     }
+
+                                    if (file && !file.type.startsWith("image/")) {
+                                        alert("Please select a valid image.");
+                                        e.target.value = "";
+                                        return;
+                                    }
+
+                                    setEditImage(file || null);
+                                }}
+                            />
+
+                            {editImage && (
+                                <p>Selected: {editImage.name}</p>
+                            )}
+
+                            <div className="item-action-buttons">
+                                <button
+                                    type="submit"
+                                    className="edit-item-btn"
+                                    disabled={savingEdit}
                                 >
-                                    {updatingStatus ? "Updating..." : status}
+                                    {savingEdit ? "Saving..." : "Save Changes"}
                                 </button>
-                            ))}
+
+                                <button
+                                    type="button"
+                                    className="details-btn"
+                                    onClick={() => {
+                                        setIsEditing(false);
+                                        setEditImage(null);
+                                    }}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </>
+                ) : (
+                    <>
+                        <h2>Item Details</h2>
+
+                        <div className="detail-image-wrapper">
+                            {item.image ? (
+                                <img
+                                    src={item.image}
+                                    alt={item.itemName}
+                                    className="detail-item-image"
+                                />
+                            ) : (
+                                <div className="detail-image-placeholder">📦</div>
+                            )}
+
+                            <span className={`item-status ${item.itemType.toLowerCase()}`}>
+                                {item.itemType.toUpperCase()}
+                            </span>
                         </div>
-                    )}
-                </div>
 
+                        <h3>{item.itemName}</h3>
 
-                <div className="item-action-buttons">
-                    <button
-                        className="delete-item-btn"
-                        onClick={handleDelete}
-                        disabled={deleting}
-                    >
-                        {deleting ? "Deleting..." : "Delete Item"}
-                    </button>
+                        <p><strong>Category:</strong> {item.category}</p>
+                        <p><strong>Description:</strong> {item.description}</p>
+                        <p><strong>Location:</strong> {item.location}</p>
+                        <p>
+                            <strong>Date:</strong>{" "}
+                            {new Date(item.date).toLocaleDateString("en-IN")}
+                        </p>
+                        <p><strong>Reported by:</strong> {item.postedBy}</p>
 
-                    <button
-                        className="details-btn"
-                        onClick={onClose}
-                    >
-                        Close
-                    </button>
-                </div>
+                        <div className="status-section">
+                            <h3>Item Status</h3>
 
+                            <span className={`current-status ${(item.status || "Active").toLowerCase()}`}>
+                                Current Status: {item.status || "Active"}
+                            </span>
+
+                            {canUpdateStatus && (
+                                <div className="status-actions">
+                                    {["Active", "Returned", "Resolved"].map((status) => (
+                                        <button
+                                            key={status}
+                                            type="button"
+                                            className={`status-option ${(item.status || "Active") === status ? "selected" : ""
+                                                }`}
+                                            onClick={() => handleStatusChange(status)}
+                                            disabled={
+                                                updatingStatus ||
+                                                (item.status || "Active") === status
+                                            }
+                                        >
+                                            {updatingStatus ? "Updating..." : status}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="item-action-buttons">
+
+                            {canUpdateStatus && (
+                                <button
+                                    type="button"
+                                    className="edit-item-btn"
+                                    onClick={() => setIsEditing(true)}
+                                >
+                                    Edit Item
+                                </button>
+                            )}
+
+                            <button
+                                className="delete-item-btn"
+                                onClick={handleDelete}
+                                disabled={deleting}
+                            >
+                                {deleting ? "Deleting..." : "Delete Item"}
+                            </button>
+
+                            <button
+                                className="details-btn"
+                                onClick={onClose}
+                            >
+                                Close
+                            </button>
+
+                        </div>
+                    </>
+                )}
 
             </div>
         </div>
