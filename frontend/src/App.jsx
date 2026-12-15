@@ -15,6 +15,7 @@ function App() {
   const [filterStatus, setFilterStatus] = useState("All");
   const [filterCategory, setFilterCategory] = useState("All");
   const [sortOrder, setSortOrder] = useState("newest");
+  const [visibleCount, setVisibleCount] = useState(6);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showReportForm, setShowReportForm] = useState(false);
@@ -331,7 +332,7 @@ function App() {
           ) : error ? (
             <p className="no-results">{error}</p>
           ) : sortedItems.length > 0 ? (
-            sortedItems.map((item) => (
+            sortedItems.slice(0, visibleCount).map((item) => (
               <div className="item-card" key={item._id}>
                 <div className="item-image">
                   {item.image ? (
@@ -382,6 +383,29 @@ function App() {
             <p className="no-results">
               No matching items found. Try another search.
             </p>
+          )}
+
+        </div>
+        <div className="load-more-container">
+
+          {visibleCount < sortedItems.length && (
+            <button
+              type="button"
+              className="load-more-btn"
+              onClick={() => setVisibleCount((prev) => prev + 6)}
+            >
+              Load More Items
+            </button>
+          )}
+
+          {visibleCount > 6 && (
+            <button
+              type="button"
+              className="show-less-btn"
+              onClick={() => setVisibleCount(6)}
+            >
+              Show Less
+            </button>
           )}
 
         </div>
