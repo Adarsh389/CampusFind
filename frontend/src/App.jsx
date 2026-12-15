@@ -16,6 +16,8 @@ function App() {
   const [filterCategory, setFilterCategory] = useState("All");
   const [sortOrder, setSortOrder] = useState("newest");
   const [visibleCount, setVisibleCount] = useState(6);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showReportForm, setShowReportForm] = useState(false);
@@ -87,6 +89,18 @@ function App() {
       ? dateB - dateA
       : dateA - dateB;
   });
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedItems.length / itemsPerPage)
+  );
+
+  const paginatedItems = sortedItems.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, filterType, filterStatus, filterCategory, sortOrder]);
 
 
   return (
@@ -332,7 +346,7 @@ function App() {
           ) : error ? (
             <p className="no-results">{error}</p>
           ) : sortedItems.length > 0 ? (
-            sortedItems.slice(0, visibleCount).map((item) => (
+            paginatedItems.map((item) => (
               <div className="item-card" key={item._id}>
                 <div className="item-image">
                   {item.image ? (
@@ -386,29 +400,40 @@ function App() {
           )}
 
         </div>
-        <div className="load-more-container">
+        {sortedItems.length > itemsPerPage && (
+          <div className="pagination-container">
 
-          {visibleCount < sortedItems.length && (
             <button
               type="button"
-              className="load-more-btn"
-              onClick={() => setVisibleCount((prev) => prev + 6)}
+              className="pagination-btn"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage((prev) => prev - 1)}
             >
-              Load More Items
+              ← Previous
             </button>
-          )}
 
-          {visibleCount > 6 && (
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+              <button
+                key={page}
+                type="button"
+                className={`pagination-page ${currentPage === page ? "active-page" : ""}`}
+                onClick={() => setCurrentPage(page)}
+              >
+                {page}
+              </button>
+            ))}
+
             <button
               type="button"
-              className="show-less-btn"
-              onClick={() => setVisibleCount(6)}
+              className="pagination-btn"
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage((prev) => prev + 1)}
             >
-              Show Less
+              Next →
             </button>
-          )}
 
-        </div>
+          </div>
+        )}
       </section>
 
       {/* About Section */}
