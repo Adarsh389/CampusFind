@@ -3,6 +3,7 @@ const router = express.Router();
 
 const Item = require("../models/Item");
 const User = require("../models/User");
+const Notification = require("../models/Notification");
 const authMiddleware = require("../middleware/authMiddleware");
 const upload = require("../middleware/uploadMiddleware");
 const cloudinary = require("../config/cloudinary");
@@ -45,11 +46,42 @@ router.post("/add", authMiddleware, upload.single("image"), async (req, res) => 
 
         const savedItem = await newItem.save();
 
+        console.log("NEW ITEM SAVED:", savedItem.itemName);
+        console.log("ITEM TYPE:", savedItem.itemType);
+        console.log("REPORTING USER:", user._id);
+
+        // Notify other users when a Found item is reported
+        if (savedItem.itemType === "Found") {
+            try {
+                const users = await User.find(
+                    { _id: { $ne: user._id } },
+                    "_id"
+                );
+
+                if (users.length > 0) {
+                    const notifications = users.map((recipient) => ({
+                        userId: recipient._id,
+                        title: "New Found Item Reported",
+                        message: `A new found item "${savedItem.itemName}" has been reported at ${savedItem.location}.`,
+                        type: "new_item",
+                        relatedItem: savedItem._id
+                    }));
+
+                    await Notification.insertMany(notifications);
+                    console.log("NOTIFICATIONS CREATED:", notifications.length);
+                }
+            } catch (notificationError) {
+                console.error(
+                    "New item notification failed:",
+                    notificationError.message
+                );
+            }
+        }
+
         res.status(201).json({
             message: "Item added successfully!",
             item: savedItem
         });
-
     } catch (error) {
         res.status(500).json({
             message: "Error adding item",
@@ -135,11 +167,36 @@ router.patch("/:id/status", authMiddleware, async (req, res) => {
             });
         }
 
+        const previousStatus = item.status || "Active";
+
         item.status = status;
         item.statusUpdatedAt = new Date();
         item.statusUpdatedBy = req.user.id;
 
         await item.save();
+
+        // Notify the item owner when an admin changes its status
+        if (
+            isAdmin &&
+            item.postedById &&
+            item.postedById.toString() !== req.user.id &&
+            previousStatus !== status
+        ) {
+            try {
+                await Notification.create({
+                    userId: item.postedById,
+                    title: "Your item status was updated",
+                    message: `The status of "${item.itemName}" has changed from ${previousStatus} to ${status}.`,
+                    type: "status_update",
+                    relatedItem: item._id
+                });
+            } catch (notificationError) {
+                console.error(
+                    "Notification creation failed:",
+                    notificationError.message
+                );
+            }
+        }
 
         res.status(200).json({
             message: "Item status updated successfully!",

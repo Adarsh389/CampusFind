@@ -1431,3 +1431,138 @@ a {
     font-size: 12px;
   }
 }
+
+/* Notification System */
+
+.notification-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.notification-bell-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  font-size: 23px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.notification-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  background: #dc2626;
+  color: white;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 350px;
+  max-width: calc(100vw - 30px);
+  max-height: 430px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+  z-index: 10000;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.notification-header h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #1e293b;
+}
+
+.notification-header button {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.notification-item {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.notification-item.unread {
+  background: #eff6ff;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.notification-content h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.notification-content p {
+  margin: 0 0 7px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.notification-content small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.notification-delete-btn {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.notification-empty,
+.notification-error {
+  padding: 20px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.notification-error {
+  color: #dc2626;
+}
+
+@media (max-width: 600px) {
+  .notification-dropdown {
+    position: fixed;
+    top: 75px;
+    right: 12px;
+    width: 350px;
+  }
+}

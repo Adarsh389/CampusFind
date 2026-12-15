@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import ItemDetails from "./components/ItemDetails";
 import ReportItem from "./components/ReportItem";
+import NotificationBell from "./components/NotificationBell";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import AdminDashboard from "./components/AdminDashboard";
@@ -124,6 +125,7 @@ function App() {
           {currentUser ? (
             <>
               <span>Welcome, {currentUser.name}</span>
+              <NotificationBell currentUser={currentUser} />
               <button onClick={() => setShowUserProfile(true)}>
                 My Profile
               </button>
