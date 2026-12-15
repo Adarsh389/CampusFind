@@ -295,7 +295,9 @@ function App() {
           <p>Lost Items</p>
         </div>
         <div className="stat">
-          <h2>{items.length}</h2>
+          <h2>
+            {items.filter(item => (item.status || "Active") === "Active").length}
+          </h2>
           <p>Active Reports</p>
         </div>
       </section>
