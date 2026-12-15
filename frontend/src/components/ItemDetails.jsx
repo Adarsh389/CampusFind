@@ -1,6 +1,7 @@
 import { useState } from "react";
 function ItemDetails({ item, currentUser, onClose, onDelete, onItemUpdated }) {
     const [deleting, setDeleting] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [updatingStatus, setUpdatingStatus] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [savingEdit, setSavingEdit] = useState(false);
@@ -92,12 +93,6 @@ function ItemDetails({ item, currentUser, onClose, onDelete, onItemUpdated }) {
     });
 
     const handleDelete = async () => {
-        const confirmDelete = window.confirm(
-            "Are you sure you want to delete this item?"
-        );
-
-        if (!confirmDelete) return;
-
         try {
             setDeleting(true);
 
@@ -369,11 +364,12 @@ function ItemDetails({ item, currentUser, onClose, onDelete, onItemUpdated }) {
                             )}
 
                             <button
+                                type="button"
                                 className="delete-item-btn"
-                                onClick={handleDelete}
+                                onClick={() => setShowDeleteConfirm(true)}
                                 disabled={deleting}
                             >
-                                {deleting ? "Deleting..." : "Delete Item"}
+                                Delete Item
                             </button>
 
                             <button
@@ -386,7 +382,40 @@ function ItemDetails({ item, currentUser, onClose, onDelete, onItemUpdated }) {
                         </div>
                     </>
                 )}
+                {showDeleteConfirm && (
+                    <div className="delete-confirm-overlay">
+                        <div className="delete-confirm-modal">
+                            <div className="delete-confirm-icon">⚠️</div>
 
+                            <h3>Delete this item?</h3>
+
+                            <p>
+                                Are you sure you want to delete this item?
+                                This action cannot be undone.
+                            </p>
+
+                            <div className="delete-confirm-actions">
+                                <button
+                                    type="button"
+                                    className="cancel-delete-btn"
+                                    onClick={() => setShowDeleteConfirm(false)}
+                                    disabled={deleting}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="confirm-delete-btn"
+                                    onClick={handleDelete}
+                                    disabled={deleting}
+                                >
+                                    {deleting ? "Deleting..." : "Yes, Delete"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );
