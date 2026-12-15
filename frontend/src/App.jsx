@@ -13,6 +13,7 @@ function App() {
   const [items, setItems] = useState([]);
   const [filterType, setFilterType] = useState("All");
   const [filterStatus, setFilterStatus] = useState("All");
+  const [filterCategory, setFilterCategory] = useState("All");
   const [sortOrder, setSortOrder] = useState("newest");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -72,8 +73,10 @@ function App() {
     const matchesStatus =
       filterStatus === "All" ||
       (item.status || "Active") === filterStatus;
+    const matchesCategory =
+      filterCategory === "All" || item.category === filterCategory;
 
-    return matchesSearch && matchesType && matchesStatus;
+    return matchesSearch && matchesType && matchesStatus && matchesCategory;
   });
   const sortedItems = [...filteredItems].sort((a, b) => {
     const dateA = new Date(a.date).getTime();
@@ -239,6 +242,23 @@ function App() {
               {status === "All" ? "All Statuses" : status}
             </button>
           ))}
+        </div>
+        <div className="category-filter-container">
+          <label htmlFor="categoryFilter">Filter by Category:</label>
+
+          <select
+            id="categoryFilter"
+            value={filterCategory}
+            onChange={(e) => setFilterCategory(e.target.value)}
+          >
+            <option value="All">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Books">Books</option>
+            <option value="Personal Items">Personal Items</option>
+            <option value="Documents">Documents</option>
+            <option value="Others">Others</option>
+          </select>
         </div>
 
       </section>

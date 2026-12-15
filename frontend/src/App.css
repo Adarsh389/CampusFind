@@ -1246,3 +1246,45 @@ a {
     max-width: 190px;
   }
 }
+
+/* Category Filter Dropdown */
+.category-filter-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 15px 10px;
+}
+
+.category-filter-container label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.category-filter-container select {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.category-filter-container select:focus {
+  border-color: #2563eb;
+}
+
+@media (max-width: 600px) {
+  .category-filter-container {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .category-filter-container select {
+    flex: 1;
+    max-width: 190px;
+  }
+}
