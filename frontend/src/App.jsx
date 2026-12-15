@@ -261,6 +261,23 @@ function App() {
           </select>
         </div>
 
+        {/* Clear All Filters */}
+        <div className="clear-filters-container">
+          <button
+            type="button"
+            className="clear-filters-btn"
+            onClick={() => {
+              setSearch("");
+              setFilterType("All");
+              setFilterStatus("All");
+              setFilterCategory("All");
+              setSortOrder("newest");
+            }}
+          >
+            Clear All Filters
+          </button>
+        </div>
+
       </section>
 
       {/* Statistics */}

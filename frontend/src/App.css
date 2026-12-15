@@ -1288,3 +1288,31 @@ a {
     max-width: 190px;
   }
 }
+
+/* Clear All Filters Button */
+.clear-filters-container {
+  display: flex;
+  justify-content: center;
+  margin: 18px 0 25px;
+}
+
+.clear-filters-btn {
+  padding: 11px 24px;
+  background: #ffffff;
+  color: #dc2626;
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.clear-filters-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.clear-filters-btn:active {
+  transform: scale(0.97);
+}
