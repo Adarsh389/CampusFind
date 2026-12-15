@@ -1203,3 +1203,46 @@ a {
     width: 100%;
   }
 }
+
+/* Date Sorting Dropdown */
+.sort-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 0 10px;
+}
+
+.sort-container label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.sort-container select {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.sort-container select:focus {
+  border-color: #2563eb;
+}
+
+@media (max-width: 600px) {
+  .sort-container {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sort-container select {
+    flex: 1;
+    max-width: 190px;
+  }
+}

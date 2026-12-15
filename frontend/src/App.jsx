@@ -13,6 +13,7 @@ function App() {
   const [items, setItems] = useState([]);
   const [filterType, setFilterType] = useState("All");
   const [filterStatus, setFilterStatus] = useState("All");
+  const [sortOrder, setSortOrder] = useState("newest");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showReportForm, setShowReportForm] = useState(false);
@@ -73,6 +74,14 @@ function App() {
       (item.status || "Active") === filterStatus;
 
     return matchesSearch && matchesType && matchesStatus;
+  });
+  const sortedItems = [...filteredItems].sort((a, b) => {
+    const dateA = new Date(a.date).getTime();
+    const dateB = new Date(b.date).getTime();
+
+    return sortOrder === "newest"
+      ? dateB - dateA
+      : dateA - dateB;
   });
 
 
@@ -264,15 +273,26 @@ function App() {
           </div>
           <a href="#items">View All →</a>
         </div>
+        <div className="sort-container">
+          <label htmlFor="sortOrder">Sort By Date:</label>
 
+          <select
+            id="sortOrder"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+          >
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
         <div className="items-grid">
 
           {loading ? (
             <p>Loading items...</p>
           ) : error ? (
             <p className="no-results">{error}</p>
-          ) : filteredItems.length > 0 ? (
-            filteredItems.map((item) => (
+          ) : sortedItems.length > 0 ? (
+            sortedItems.map((item) => (
               <div className="item-card" key={item._id}>
                 <div className="item-image">
                   {item.image ? (
