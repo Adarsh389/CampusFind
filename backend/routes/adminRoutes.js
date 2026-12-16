@@ -53,36 +53,74 @@ router.delete("/items/:id", authMiddleware, adminMiddleware, async (req, res) =>
 });
 
 // 4. Update a user's role
+// 4. Update a user's role (Super Admin only)
 router.put("/users/:id/role", authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const { role } = req.body;
 
+        // Validate requested role
         if (!["student", "admin"].includes(role)) {
-            return res.status(400).json({ message: "Invalid role" });
+            return res.status(400).json({
+                message: "Invalid role."
+            });
         }
 
+        // Fetch the current user's actual permissions from MongoDB
+        const requester = await User.findById(req.user.id)
+            .select("role isSuperAdmin");
+
+        if (!requester || requester.role !== "admin") {
+            return res.status(403).json({
+                message: "Administrator access required."
+            });
+        }
+
+        // Only Super Admin can manage roles
+        if (!requester.isSuperAdmin) {
+            return res.status(403).json({
+                message: "Only the Super Admin can manage user roles."
+            });
+        }
+
+        // Prevent changing your own role
         if (req.params.id === req.user.id) {
             return res.status(400).json({
                 message: "You cannot change your own role."
             });
         }
 
-        const updatedUser = await User.findByIdAndUpdate(
-            req.params.id,
-            { role },
-            { new: true, runValidators: true }
-        ).select("-password");
+        // Find the target user
+        const targetUser = await User.findById(req.params.id);
 
-        if (!updatedUser) {
-            return res.status(404).json({ message: "User not found" });
+        if (!targetUser) {
+            return res.status(404).json({
+                message: "User not found."
+            });
         }
+
+        // Protect Super Admin account
+        if (targetUser.isSuperAdmin) {
+            return res.status(403).json({
+                message: "The Super Admin account cannot be modified."
+            });
+        }
+
+        // Update the user's role
+        targetUser.role = role;
+        await targetUser.save();
+
+        const updatedUser = await User.findById(targetUser._id)
+            .select("-password");
 
         res.json({
             message: "User role updated successfully!",
             user: updatedUser
         });
+
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({
+            message: error.message
+        });
     }
 });
 

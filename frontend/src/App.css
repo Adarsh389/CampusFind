@@ -74,6 +74,62 @@ a {
   gap: 12px;
 }
 
+/* Desktop Navbar Improvements */
+.navbar {
+  min-height: 78px;
+  box-sizing: border-box;
+}
+
+.nav-links {
+  align-items: center;
+  gap: 32px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.nav-actions>span {
+  color: #26344c;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  margin-right: 6px;
+}
+
+.nav-actions>button:not(.login-btn):not(.signup-btn) {
+  padding: 10px 15px;
+  min-height: 42px;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.nav-actions>button:not(.login-btn):not(.signup-btn):hover {
+  background: #eff6ff;
+  border-color: #3978ed;
+  color: #3978ed;
+}
+
+.nav-actions .notification-wrapper {
+  margin: 0 5px;
+}
+
 .login-btn,
 .signup-btn {
   padding: 11px 21px;
@@ -1565,4 +1621,84 @@ a {
     right: 12px;
     width: 350px;
   }
+}
+
+/* Fix Mobile Navbar Account Buttons */
+@media (max-width: 600px) {
+
+  .nav-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .nav-actions>span {
+    flex: 1 0 100%;
+    text-align: center;
+    margin: 0 0 5px;
+  }
+
+  .nav-actions .notification-wrapper {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .nav-actions>button:not(.login-btn):not(.signup-btn) {
+    width: auto;
+    flex: 0 1 auto;
+    padding: 8px 10px;
+    min-height: 38px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+/* Email OTP Verification Styling */
+
+.auth-success {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 13px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.auth-form input[inputmode="numeric"] {
+  text-align: center;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 9px;
+  padding: 14px;
+  min-height: 52px;
+  box-sizing: border-box;
+}
+
+.auth-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-form>strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #2563eb;
+  font-size: 14px;
+  margin: 10px 0 18px;
+}
+
+.auth-form p span {
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-form p span:hover {
+  text-decoration: underline;
 }

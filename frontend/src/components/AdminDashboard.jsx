@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 
-function AdminDashboard({ onClose }) {
+function AdminDashboard({ onClose, isSuperAdmin = false }) {
     const [activeTab, setActiveTab] = useState("overview");
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 600);
 
@@ -445,22 +445,38 @@ function AdminDashboard({ onClose }) {
                         <h2 style={styles.sectionTitle}>Recent Registered Users</h2>
 
                         {renderTable(
-                            ["NAME", "EMAIL", "ROLE"],
-                            users.slice(0, 5).map((user) => (
+                            isSuperAdmin
+                                ? ["NAME", "EMAIL", "ROLE", "ACTION"]
+                                : ["NAME", "EMAIL", "ROLE"],
+
+                            filteredUsers.map((user) => (
                                 <tr key={user._id}>
                                     <td style={styles.td}>{user.name}</td>
                                     <td style={styles.td}>{user.email}</td>
-                                    <td style={styles.td}>
-                                        <span style={{
-                                            background: user.role === "admin" ? "#eee7ff" : "#e1efff",
-                                            color: user.role === "admin" ? "#7135c8" : "#2452a0",
-                                            padding: "6px 12px",
-                                            borderRadius: "20px",
-                                            fontWeight: "bold"
-                                        }}>
-                                            {user.role === "admin" ? "Admin" : "Student"}
-                                        </span>
-                                    </td>
+                                    <td style={styles.td}>{user.role}</td>
+
+                                    {isSuperAdmin && (
+                                        <td style={styles.td}>
+                                            {user.isSuperAdmin ? (
+                                                <span style={{
+                                                    color: "#15803d",
+                                                    fontWeight: "bold"
+                                                }}>
+                                                    Super Admin
+                                                </span>
+                                            ) : (
+                                                <button
+                                                    style={styles.actionButton}
+                                                    onClick={() => changeRole(
+                                                        user._id,
+                                                        user.role === "admin" ? "student" : "admin"
+                                                    )}
+                                                >
+                                                    Make {user.role === "admin" ? "Student" : "Admin"}
+                                                </button>
+                                            )}
+                                        </td>
+                                    )}
                                 </tr>
                             ))
                         )}

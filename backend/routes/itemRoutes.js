@@ -4,6 +4,7 @@ const router = express.Router();
 const Item = require("../models/Item");
 const User = require("../models/User");
 const Notification = require("../models/Notification");
+const sendEmail = require("../config/mailer");
 const authMiddleware = require("../middleware/authMiddleware");
 const upload = require("../middleware/uploadMiddleware");
 const cloudinary = require("../config/cloudinary");
@@ -55,7 +56,7 @@ router.post("/add", authMiddleware, upload.single("image"), async (req, res) => 
             try {
                 const users = await User.find(
                     { _id: { $ne: user._id } },
-                    "_id"
+                    "_id name email receiveFoundItemEmails"
                 );
 
                 if (users.length > 0) {
@@ -68,6 +69,43 @@ router.post("/add", authMiddleware, upload.single("image"), async (req, res) => 
                     }));
 
                     await Notification.insertMany(notifications);
+                    // Send email only to users who opted in
+                    const emailRecipients = users.filter(
+                        (recipient) =>
+                            recipient.receiveFoundItemEmails &&
+                            recipient.email
+                    );
+
+                    const emailResults = await Promise.allSettled(
+                        emailRecipients.map((recipient) =>
+                            sendEmail({
+                                to: recipient.email,
+                                subject: "New Found Item Reported - LAFBridge",
+                                text: `
+Hello ${recipient.name},
+
+A new found item has been reported on LAFBridge.
+
+Item: ${savedItem.itemName}
+Location: ${savedItem.location}
+Category: ${savedItem.category}
+
+Log in to LAFBridge to view more details.
+
+Regards,
+LAFBridge Team
+            `
+                            })
+                        )
+                    );
+
+                    const successfulEmails = emailResults.filter(
+                        (result) => result.status === "fulfilled"
+                    ).length;
+
+                    console.log(
+                        `Found item emails sent: ${successfulEmails}/${emailRecipients.length}`
+                    );
                     console.log("NOTIFICATIONS CREATED:", notifications.length);
                 }
             } catch (notificationError) {
@@ -182,6 +220,7 @@ router.patch("/:id/status", authMiddleware, async (req, res) => {
             item.postedById.toString() !== req.user.id &&
             previousStatus !== status
         ) {
+            // 1. Create in-app notification
             try {
                 await Notification.create({
                     userId: item.postedById,
@@ -194,6 +233,63 @@ router.patch("/:id/status", authMiddleware, async (req, res) => {
                 console.error(
                     "Notification creation failed:",
                     notificationError.message
+                );
+            }
+
+            // 2. Send email to the item owner
+            try {
+                const itemOwner = await User.findById(item.postedById)
+                    .select("name email");
+
+                if (itemOwner && itemOwner.email) {
+                    await sendEmail({
+                        to: itemOwner.email,
+                        subject: "Your Item Status Has Been Updated - LAFBridge",
+
+                        text: `
+Hello ${itemOwner.name},
+
+The status of your reported item "${item.itemName}" has been updated.
+
+Previous Status: ${previousStatus}
+New Status: ${status}
+
+Please visit LAFBridge to view your item.
+
+Regards,
+LAFBridge Team
+                `,
+
+                        html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;">
+                        <h2 style="color: #2563eb;">LAFBridge</h2>
+
+                        <h3>Your Item Status Has Been Updated!</h3>
+
+                        <p>Hello ${itemOwner.name},</p>
+
+                        <p>
+                            The status of your reported item
+                            <strong>${item.itemName}</strong> has changed.
+                        </p>
+
+                        <div style="background: #f1f5f9; padding: 15px; border-radius: 8px;">
+                            <p><strong>Previous Status:</strong> ${previousStatus}</p>
+                            <p><strong>New Status:</strong> ${status}</p>
+                        </div>
+
+                        <p>Regards,<br>LAFBridge Team</p>
+                    </div>
+                `
+                    });
+
+                    console.log("Status update email sent to:", itemOwner.email);
+                }
+
+            } catch (emailError) {
+                console.error(
+                    "Status update email failed:",
+                    emailError.message
                 );
             }
         }

@@ -27,6 +27,38 @@ const userSchema = new mongoose.Schema(
       enum: ["student", "admin"],
       default: "student",
     },
+    isSuperAdmin: {
+      type: Boolean,
+      default: false,
+    },
+    receiveFoundItemEmails: {
+      type: Boolean,
+      default: false,
+    },
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    emailVerificationCodeHash: {
+      type: String,
+      default: null,
+    },
+
+    emailVerificationExpires: {
+      type: Date,
+      default: null,
+    },
+
+    emailVerificationAttempts: {
+      type: Number,
+      default: 0,
+    },
+
+    emailVerificationLastSentAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

@@ -457,6 +457,7 @@ function App() {
       </footer>
       {showAdminDashboard && currentUser?.role === "admin" && (
         <AdminDashboard
+          isSuperAdmin={currentUser?.isSuperAdmin}
           onClose={() => setShowAdminDashboard(false)}
         />
       )}

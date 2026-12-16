@@ -7,6 +7,9 @@ function UserProfile({ currentUser, onClose }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 600);
+    const [receiveFoundItemEmails, setReceiveFoundItemEmails] = useState(false);
+    const [savingEmailPreference, setSavingEmailPreference] = useState(false);
+    const [emailPreferenceMessage, setEmailPreferenceMessage] = useState("");
 
     useEffect(() => {
         const handleResize = () => {
@@ -43,6 +46,10 @@ function UserProfile({ currentUser, onClose }) {
 
                 setProfile(data.user);
                 setItems(data.items || []);
+
+                setReceiveFoundItemEmails(
+                    Boolean(data.user.receiveFoundItemEmails)
+                );
             } catch (err) {
                 setError(err.message);
             } finally {
@@ -52,6 +59,56 @@ function UserProfile({ currentUser, onClose }) {
 
         fetchProfile();
     }, []);
+
+    const handleEmailPreferenceChange = async (event) => {
+        const newValue = event.target.checked;
+
+        setSavingEmailPreference(true);
+        setEmailPreferenceMessage("");
+
+        try {
+            const response = await fetch(
+                "https://campusfind-backend-i7hu.onrender.com/api/auth/email-preferences",
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    },
+                    body: JSON.stringify({
+                        receiveFoundItemEmails: newValue
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Failed to update email preference."
+                );
+            }
+
+            setReceiveFoundItemEmails(data.receiveFoundItemEmails);
+
+            setProfile((previous) => ({
+                ...previous,
+                receiveFoundItemEmails: data.receiveFoundItemEmails
+            }));
+
+            setEmailPreferenceMessage(
+                newValue
+                    ? "Email alerts enabled successfully!"
+                    : "Email alerts disabled successfully!"
+            );
+
+        } catch (error) {
+            setEmailPreferenceMessage(error.message);
+
+        } finally {
+            setSavingEmailPreference(false);
+        }
+    };
 
     const styles = {
         overlay: {
@@ -251,6 +308,67 @@ function UserProfile({ currentUser, onClose }) {
                         </span>
                     </div>
                 </div>
+
+                {profile?.role === "student" && (
+                    <div style={{
+                        padding: "20px",
+                        marginBottom: "28px",
+                        background: "#f8fafc",
+                        border: "1px solid #e2e8f0",
+                        borderRadius: "12px"
+                    }}>
+                        <h3 style={{ marginTop: 0, marginBottom: "8px" }}>
+                            Email Notification Preferences
+                        </h3>
+
+                        <p style={{ color: "#64748b", fontSize: "14px" }}>
+                            Receive email alerts whenever someone reports a new Found Item.
+                        </p>
+
+                        <label style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "12px",
+                            cursor: savingEmailPreference ? "not-allowed" : "pointer"
+                        }}>
+                            <input
+                                type="checkbox"
+                                checked={receiveFoundItemEmails}
+                                onChange={handleEmailPreferenceChange}
+                                disabled={savingEmailPreference}
+                                style={{
+                                    width: "19px",
+                                    height: "19px",
+                                    cursor: "pointer"
+                                }}
+                            />
+
+                            <strong>
+                                {receiveFoundItemEmails
+                                    ? "Email Alerts Enabled"
+                                    : "Email Alerts Disabled"}
+                            </strong>
+                        </label>
+
+                        {savingEmailPreference && (
+                            <p style={{ color: "#2563eb", fontSize: "13px" }}>
+                                Saving preference...
+                            </p>
+                        )}
+
+                        {emailPreferenceMessage && (
+                            <p style={{
+                                color: emailPreferenceMessage.includes("successfully")
+                                    ? "#15803d"
+                                    : "#dc2626",
+                                fontSize: "13px",
+                                marginBottom: 0
+                            }}>
+                                {emailPreferenceMessage}
+                            </p>
+                        )}
+                    </div>
+                )}
 
                 <h3 style={styles.sectionTitle}>My Reported Items</h3>
 
