@@ -465,6 +465,12 @@ function App() {
         <UserProfile
           currentUser={currentUser}
           onClose={() => setShowUserProfile(false)}
+          onAccountDeleted={() => {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            setCurrentUser(null);
+            setShowUserProfile(false);
+          }}
         />
       )}
       {showReportForm && (

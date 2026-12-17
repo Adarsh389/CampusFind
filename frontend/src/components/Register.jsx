@@ -102,7 +102,7 @@ function Register({ onRegister, onSwitchToLogin, onClose }) {
 
         try {
             const response = await fetch(
-                "https://campusfind-backend-i7hu.onrender.com/api/auth/resend-verification",
+                "https://campusfind-backend-i7hu.onrender.com/api/auth/register",
                 {
                     method: "POST",
                     headers: {

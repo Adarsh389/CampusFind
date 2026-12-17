@@ -5,6 +5,9 @@ const router = express.Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Item = require("../models/Item");
+const Notification = require("../models/Notification");
+const authMiddleware = require("../middleware/authMiddleware");
 const crypto = require("crypto");
 const sendEmail = require("../config/mailer");
 
@@ -461,4 +464,86 @@ router.patch(
         }
     }
 );
+// DELETE OWN ACCOUNT API
+router.delete("/account", authMiddleware, async (req, res) => {
+    try {
+        const { password } = req.body;
 
+        if (!password) {
+            return res.status(400).json({
+                message: "Password is required to delete your account."
+            });
+        }
+
+        const user = await User.findById(req.user.id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found."
+            });
+        }
+
+        // Protect Super Admin account
+        if (user.isSuperAdmin) {
+            return res.status(403).json({
+                message: "The Super Admin account cannot be deleted."
+            });
+        }
+
+        // Only students and regular admins can delete themselves
+        if (!["student", "admin"].includes(user.role)) {
+            return res.status(403).json({
+                message: "You are not allowed to delete this account."
+            });
+        }
+
+        // Verify password
+        const isMatch = await bcrypt.compare(password, user.password);
+
+        if (!isMatch) {
+            return res.status(401).json({
+                message: "Incorrect password."
+            });
+        }
+
+        // Preserve reports but remove the deleted user's identity
+        await Item.updateMany(
+            { postedById: user._id },
+            {
+                $set: {
+                    postedBy: "Deleted User",
+                    postedById: null
+                }
+            }
+        );
+
+        // Remove references to this user as the status updater
+        await Item.updateMany(
+            { statusUpdatedBy: user._id },
+            {
+                $set: {
+                    statusUpdatedBy: null
+                }
+            }
+        );
+
+        // Delete notifications belonging to this user
+        await Notification.deleteMany({
+            userId: user._id
+        });
+
+        // Finally, delete the account
+        await User.findByIdAndDelete(user._id);
+
+        res.status(200).json({
+            message: "Your account has been deleted successfully."
+        });
+
+    } catch (error) {
+        console.error("Account deletion error:", error.message);
+
+        res.status(500).json({
+            message: "Unable to delete account. Please try again."
+        });
+    }
+});

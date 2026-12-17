@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 
-function UserProfile({ currentUser, onClose }) {
+function UserProfile({ currentUser, onClose, onAccountDeleted }) {
     const [profile, setProfile] = useState(null);
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -10,6 +10,10 @@ function UserProfile({ currentUser, onClose }) {
     const [receiveFoundItemEmails, setReceiveFoundItemEmails] = useState(false);
     const [savingEmailPreference, setSavingEmailPreference] = useState(false);
     const [emailPreferenceMessage, setEmailPreferenceMessage] = useState("");
+    const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+    const [deletePassword, setDeletePassword] = useState("");
+    const [deletingAccount, setDeletingAccount] = useState(false);
+    const [deleteAccountError, setDeleteAccountError] = useState("");
 
     useEffect(() => {
         const handleResize = () => {
@@ -107,6 +111,44 @@ function UserProfile({ currentUser, onClose }) {
 
         } finally {
             setSavingEmailPreference(false);
+        }
+    };
+
+    const handleDeleteAccount = async () => {
+        if (!deletePassword) {
+            setDeleteAccountError("Please enter your password.");
+            return;
+        }
+
+        setDeletingAccount(true);
+        setDeleteAccountError("");
+
+        try {
+            const response = await fetch(
+                "https://campusfind-backend-i7hu.onrender.com/api/auth/account",
+                {
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    },
+                    body: JSON.stringify({
+                        password: deletePassword
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Account deletion failed.");
+            }
+
+            onAccountDeleted();
+
+        } catch (error) {
+            setDeleteAccountError(error.message);
+            setDeletingAccount(false);
         }
     };
 
@@ -444,6 +486,156 @@ function UserProfile({ currentUser, onClose }) {
                                 </div>
                             </div>
                         ))}
+                    </div>
+                )}
+                {/* Delete Account Section */}
+                {!profile?.isSuperAdmin &&
+                    ["student", "admin"].includes(profile?.role) && (
+                        <div style={{
+                            marginTop: "40px",
+                            padding: "22px",
+                            border: "1px solid #fecaca",
+                            borderRadius: "12px",
+                            background: "#fffafa"
+                        }}>
+                            <h3 style={{ color: "#b91c1c", marginTop: 0 }}>
+                                Danger Zone
+                            </h3>
+
+                            <p style={{ color: "#64748b", fontSize: "14px" }}>
+                                Permanently delete your LAFBridge account.
+                                Your reported items will remain visible as Deleted User.
+                            </p>
+
+                            <button
+                                onClick={() => {
+                                    setDeletePassword("");
+                                    setDeleteAccountError("");
+                                    setShowDeleteAccount(true);
+                                }}
+                                style={{
+                                    background: "#dc2626",
+                                    color: "white",
+                                    border: "none",
+                                    padding: "11px 18px",
+                                    borderRadius: "8px",
+                                    cursor: "pointer",
+                                    fontWeight: "bold"
+                                }}
+                            >
+                                Delete My Account
+                            </button>
+                        </div>
+                    )}
+
+                {/* Delete Account Confirmation Modal */}
+                {showDeleteAccount && (
+                    <div style={{
+                        position: "fixed",
+                        inset: 0,
+                        background: "rgba(0,0,0,0.65)",
+                        zIndex: 4000,
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        padding: "15px"
+                    }}>
+                        <div style={{
+                            background: "white",
+                            padding: "25px",
+                            borderRadius: "14px",
+                            width: "100%",
+                            maxWidth: "420px",
+                            boxSizing: "border-box"
+                        }}>
+                            <h2 style={{ color: "#b91c1c", marginTop: 0 }}>
+                                Delete Your Account?
+                            </h2>
+
+                            <p style={{ color: "#64748b", fontSize: "14px" }}>
+                                This action is permanent. Your account and notifications
+                                will be deleted. Your reported items will remain visible
+                                under the name Deleted User.
+                            </p>
+
+                            <form onSubmit={(event) => {
+                                event.preventDefault();
+                                handleDeleteAccount();
+                            }}>
+                                <label style={{
+                                    display: "block",
+                                    marginBottom: "8px",
+                                    fontWeight: "bold"
+                                }}>
+                                    Confirm your password
+                                </label>
+
+                                <input
+                                    type="password"
+                                    value={deletePassword}
+                                    onChange={(event) => setDeletePassword(event.target.value)}
+                                    placeholder="Enter your password"
+                                    required
+                                    disabled={deletingAccount}
+                                    style={{
+                                        width: "100%",
+                                        boxSizing: "border-box",
+                                        padding: "12px",
+                                        border: "1px solid #cbd5e1",
+                                        borderRadius: "8px",
+                                        marginBottom: "12px"
+                                    }}
+                                />
+
+                                {deleteAccountError && (
+                                    <p style={{ color: "#dc2626", fontSize: "13px" }}>
+                                        {deleteAccountError}
+                                    </p>
+                                )}
+
+                                <div style={{
+                                    display: "flex",
+                                    gap: "10px",
+                                    marginTop: "15px"
+                                }}>
+                                    <button
+                                        type="button"
+                                        disabled={deletingAccount}
+                                        onClick={() => {
+                                            setShowDeleteAccount(false);
+                                            setDeletePassword("");
+                                            setDeleteAccountError("");
+                                        }}
+                                        style={{
+                                            flex: 1,
+                                            padding: "11px",
+                                            border: "1px solid #cbd5e1",
+                                            borderRadius: "8px",
+                                            background: "#f1f5f9",
+                                            cursor: deletingAccount ? "not-allowed" : "pointer"
+                                        }}
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        disabled={deletingAccount}
+                                        style={{
+                                            flex: 1,
+                                            padding: "11px",
+                                            border: "none",
+                                            borderRadius: "8px",
+                                            background: "#dc2626",
+                                            color: "white",
+                                            cursor: deletingAccount ? "not-allowed" : "pointer"
+                                        }}
+                                    >
+                                        {deletingAccount ? "Deleting..." : "Confirm Delete"}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 )}
             </div>

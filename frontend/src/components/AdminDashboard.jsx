@@ -129,6 +129,40 @@ function AdminDashboard({ onClose, isSuperAdmin = false }) {
         }
     };
 
+    // Delete a student or regular admin account
+    const deleteUser = async (userId, userName) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to permanently delete ${userName}'s account? This action cannot be undone.`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `${API}/admin/users/${userId}`,
+                {
+                    method: "DELETE",
+                    headers: getHeaders()
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to delete user.");
+            }
+
+            alert("User account deleted successfully!");
+
+            await fetchDashboardData();
+
+        } catch (err) {
+            alert(err.message);
+        }
+    };
+
     const filteredUsers = users.filter((user) => {
         const matchesSearch =
             user.name?.toLowerCase().includes(userSearch.toLowerCase()) ||
@@ -531,26 +565,61 @@ function AdminDashboard({ onClose, isSuperAdmin = false }) {
                         </div>
 
                         {renderTable(
-                            ["NAME", "EMAIL", "ROLE", "ACTION"],
+                            isSuperAdmin
+                                ? ["NAME", "EMAIL", "ROLE", "ACTION"]
+                                : ["NAME", "EMAIL", "ROLE"],
+
                             filteredUsers.map((user) => (
                                 <tr key={user._id}>
                                     <td style={styles.td}>{user.name}</td>
                                     <td style={styles.td}>{user.email}</td>
-                                    <td style={styles.td}>{user.role}</td>
                                     <td style={styles.td}>
-                                        <button
-                                            style={styles.actionButton}
-                                            onClick={() => changeRole(
-                                                user._id,
-                                                user.role === "admin" ? "student" : "admin"
-                                            )}
-                                        >
-                                            Make {user.role === "admin" ? "Student" : "Admin"}
-                                        </button>
+                                        {user.isSuperAdmin ? "Super Admin" : user.role}
                                     </td>
+
+                                    {isSuperAdmin && (
+                                        <td style={styles.td}>
+                                            {user.isSuperAdmin ? (
+                                                <span style={{
+                                                    color: "#15803d",
+                                                    fontWeight: "bold"
+                                                }}>
+                                                    Protected Account
+                                                </span>
+                                            ) : (
+                                                <div style={{
+                                                    display: "flex",
+                                                    gap: "8px",
+                                                    flexWrap: "wrap"
+                                                }}>
+                                                    <button
+                                                        style={styles.actionButton}
+                                                        onClick={() => changeRole(
+                                                            user._id,
+                                                            user.role === "admin" ? "student" : "admin"
+                                                        )}
+                                                    >
+                                                        Make {user.role === "admin" ? "Student" : "Admin"}
+                                                    </button>
+
+                                                    <button
+                                                        onClick={() => deleteUser(user._id, user.name)}
+                                                        style={{
+                                                            ...styles.actionButton,
+                                                            background: "#ffe1e1",
+                                                            color: "#b91c1c"
+                                                        }}
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </td>
+                                    )}
                                 </tr>
                             ))
                         )}
+
                     </>
                 )}
 

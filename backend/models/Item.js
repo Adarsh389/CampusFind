@@ -60,9 +60,9 @@ const itemSchema = new mongoose.Schema(
             required: true
         },
         postedById: {
-            type: require("mongoose").Schema.Types.ObjectId,
+            type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            default: null
         }
     },
     { timestamps: true }
